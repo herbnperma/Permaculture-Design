@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Homestead land planner</title>
-<meta name="claude:search" content="A 3D permaculture planner for city, suburban and small-acreage lots. A person loads a property's terrain, sets the boundary, then places swales, ponds, rain tanks, trees, gardens, compost, coops and fences on the land. It maps hours of sun with shade from houses and trees, sun and wind sectors, suggests permaculture zones, brings in existing buildings, trees, streams and roads, and shows contours, slope, water flow and rainwater totals. Full-screen landscape view with a tool panel; also a garden or farm layout designer.">
+<meta name="claude:search" content="A 3D permaculture planner for city, suburban and small-acreage lots. A person loads a property's terrain, sets the boundary, picks fruit trees, berries, herbs and vegetables suited to the address, then places swales, ponds, rain tanks, trees, gardens, compost, coops and fences on the land. It maps hours of sun with shade from houses and trees, sun and wind sectors, suggests permaculture zones, brings in existing buildings, trees, streams and roads, and shows contours, slope, water flow and rainwater totals. Full-screen landscape view with a tool panel; also a garden or farm layout designer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
@@ -40,6 +40,7 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:36px;margin:0;font-
 dl{margin:8px 0;display:grid;grid-template-columns:1fr auto;gap:7px 12px}dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
 .big{font:700 40px/1 "Barlow Semi Condensed",sans-serif;color:var(--water);margin-top:6px}
 ul{margin:8px 0;padding-left:18px}li{margin:6px 0}
+#plist button{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;width:100%;text-align:left;margin:6px 0;height:auto;padding:9px 12px;line-height:1.3}#plist svg{width:28px;height:28px;grid-row:span 2}#plist small{grid-column:2;color:inherit;opacity:.8}#plist b{font-weight:600}.seg button{padding:6px 8px;line-height:1.2}.crops{max-height:260px;overflow-y:auto;margin-top:6px}.crops label small{white-space:nowrap;margin-left:auto;text-align:right}[hidden]{display:none!important}
 #layers button{width:100%;text-align:left;margin:4px 0;height:auto;padding:8px 12px}
 main{position:relative;height:100%;overflow:hidden;background:#bdd6e4}
 canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
@@ -48,6 +49,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:
 .top button[aria-pressed=true]{background:var(--ink)!important}
 .bot{position:absolute;left:12px;right:12px;bottom:12px;background:var(--bg);border-radius:10px;padding:8px 16px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 20px}
 .bot label{margin:0;font-weight:500}
+#c{touch-action:none}#hs{position:absolute;inset:0;overflow:hidden;pointer-events:none}.hd{position:absolute;left:-22px;top:-22px;width:44px;height:44px;pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.hd::before{content:'';position:absolute;inset:11px;border-radius:50%;background:#fff;border:3px solid #a83a14;box-shadow:0 1px 5px #0007}.hd.m{z-index:0;left:-16px;top:-16px;width:32px;height:32px}.hd.v,.hd.w,.hd.d,.hd.e,.hd.r{z-index:1}.hd.m::before{inset:10px;border-width:2px;opacity:.85}.hd.r::before{inset:7px}.hd.r svg{position:absolute;inset:12px;width:20px;height:20px}.hd.on{cursor:grabbing;z-index:2}.hd.on::before{background:#ffb347}.hd.on::after{content:attr(data-t);position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:6px;padding:4px 9px;font-size:15px;white-space:nowrap}
 #hint{position:absolute;left:12px;top:66px;max-width:min(430px,calc(100% - 100px));background:var(--ink);color:var(--bg);border-radius:8px;padding:9px 14px;font-size:15px}
 #hint .row{margin:8px 0 2px}#hint button{color:var(--ink);background:var(--bg);flex:none}
 #hint:empty,#toast:empty,#read:empty{display:none}
@@ -72,7 +74,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:
  <label for="addr">Address, or latitude, longitude</label><input id="addr" autocomplete="off" placeholder="Street, city, state">
  <label for="size">Area to load</label><select id="size"><option value="100" selected>City or suburban lot, with neighbors</option><option value="200">Large lot, up to 5 acres</option><option value="400">Small acreage, up to 25 acres</option><option value="800">Farm, up to 100 acres</option></select>
  <div class="row"><button class="go" id="find">Load terrain</button><button id="here">Use my location</button></div>
- <p class="s">Elevation comes from USGS 3DEP and photos from USGS NAIP. Buildings are from FEMA USA Structures, water from USGS, roads from the Census and climate from NASA POWER. The address goes to Esri's lookup service.</p>
+ <p class="s">Elevation comes from USGS 3DEP and photos from USGS NAIP. Buildings are from FEMA USA Structures, water from USGS, roads from the Census, hardiness zones from the USDA 2023 map and climate from NASA POWER. The address goes to Esri's lookup service.</p>
  <h2>Existing features</h2>
  <div id="exs"></div>
  <div class="row"><button id="scan">Find existing features</button><button id="cut">Remove trees</button></div>
@@ -85,7 +87,12 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:
  <div id="layers"></div>
  <p class="s">Tax parcel lines are for planning only. They are not a survey.</p>
 </div>
-<div class="pane" id="design"><div id="selbox"></div><div id="palette"></div></div>
+<div class="pane" id="design"><div id="selbox"></div><div class="row seg"><button id="segP" aria-pressed="true">Plants</button><button id="segS" aria-pressed="false">Water, beds and structures</button></div>
+<div id="plants"><div id="cl"></div><label for="pz">Hardiness zone</label><select id="pz"></select>
+<div class="two"><div><label for="pk">Type</label><select id="pk"></select></div><div><label for="pq">Search</label><input id="pq" type="search" autocomplete="off" placeholder="Name"></div></div>
+<label class="ck"><input type="checkbox" id="pf_small">Fits a small lot</label><label class="ck"><input type="checkbox" id="pf_nat">Native plants only</label><label class="ck"><input type="checkbox" id="pf_all">Include borderline plants</label>
+<p class="s" id="pn"></p><div id="plist"></div><p class="s">A guide, not a guarantee. Soil, drainage and yard microclimates matter too. Check your state's invasive plant list and extension service before buying.</p></div>
+<div id="palette" hidden></div></div>
 <div class="pane" id="zones">
  <h2>Sun sectors</h2><p id="hm" class="s"></p><dl id="sund"></dl><p id="shad" class="s"></p>
  <h2>Wind sectors</h2>
@@ -106,6 +113,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:
 </div>
 <div class="pane" id="plan">
  <h2>What's in the plan</h2><dl id="tot"></dl>
+ <h2>Plant list</h2><dl id="pl"></dl>
  <h2>Worth checking</h2><ul id="chk"></ul>
  <h2>Save and share</h2>
  <label for="pname">Plan name</label><input id="pname" maxlength="60">
@@ -115,7 +123,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:
  <p class="s">Your work is also kept in this browser. Save a file to move it to another device or send it to a client.</p>
 </div>
 </aside>
-<main><canvas id="c" tabindex="0" aria-label="3D view of the land"></canvas><div id="labels"></div>
+<main><canvas id="c" tabindex="0" aria-label="3D view of the land"></canvas><div id="labels"></div><div id="hs" aria-hidden="true"></div>
 <div class="top"><button id="view">Top view</button><button id="undo" aria-label="Undo">Undo</button><button id="redo" aria-label="Redo">Redo</button><button id="measure" aria-pressed="false">Measure</button>
 <select id="layer" aria-label="Map layer"><option value="land">Land</option><option value="photo">Aerial photo</option><option value="slope">Slope</option><option value="sun">Hours of sun</option></select>
 <button id="tC" aria-pressed="true">Contours</button><button id="tF" aria-pressed="false">Water flow</button><button id="tZ" aria-pressed="false">Zones</button><button id="tS" aria-pressed="true">Sectors</button><button id="tE" aria-pressed="true">Existing</button><button id="tL" aria-pressed="true">Labels</button></div>
@@ -152,6 +160,10 @@ const T={
  hazel:{c:'Trees and shrubs',n:'Hazelnut',tree:1,bush:1,col:'#7a9440',w:12,h:12,y:8},
  berry:{c:'Trees and shrubs',n:'Berry bush',tree:1,bush:1,col:'#4d7d5b',w:5,h:5,y:5},
  hedge:{c:'Trees and shrubs',n:'Hedge or screen',g:'line',col:'#4c7a45',w:3,h:6},
+ keyhole:{c:'Permaculture patterns',n:'Keyhole bed',g:'pt',pat:1,ring:1,col:'#7a5236',w:8,h:1.5,ic:'<path d="M10.5 22a9.5 9.5 0 1 1 5 0v-7a3.2 3.2 0 1 0-5 0z" fill="#7a5236" stroke="#0005"/>'},
+ mandala:{c:'Permaculture patterns',n:'Mandala garden',g:'pt',pat:1,ring:1,col:'#7a5236',w:30,h:.8,n_:6,ic:'<g fill="#7a5236"><circle cx="13" cy="13" r="2.6"/><circle cx="13" cy="5" r="3.7"/><circle cx="20" cy="9" r="3.7"/><circle cx="20" cy="17" r="3.7"/><circle cx="13" cy="21" r="3.7"/><circle cx="6" cy="17" r="3.7"/><circle cx="6" cy="9" r="3.7"/></g>'},
+ spiral:{c:'Permaculture patterns',n:'Spiral food forest',g:'pt',pat:1,ring:1,mixed:1,col:'#6a4b30',w:60,h:.7,bw:5,pw:4,ic:'<path d="M13 13c1-3 5-1 4 2s-7 4-9 0 1-10 6-10 9 5 8 10-6 8-10 8" fill="none" stroke="#5f8f3a" stroke-width="3" stroke-linecap="round"/>'},
+ lanes:{c:'Permaculture patterns',n:'Syntropic lanes',g:'pt',pat:1,mixed:1,col:'#6a4b30',w:120,d:80,h:.6,bw:4,sp:20,ic:'<path d="M3 6h20M3 13h20M3 20h20" stroke="#5f8f3a" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 5"/>'},
  garden:{c:'Growing areas',n:'Garden plot',g:'area',col:'#80583a',fill:'rows'},
  bed:{c:'Growing areas',n:'Raised bed',g:'pt',col:'#9b6a42',w:12,d:4,h:1.5},
  trellis:{c:'Growing areas',n:'Trellis or espalier',g:'line',col:'#6f9a48',w:1,h:6},
@@ -175,11 +187,131 @@ const T={
  fence:{c:'Buildings and access',n:'Fence',g:'line',col:'#7b6248',w:.8},
  path:{c:'Buildings and access',n:'Path or drive',g:'line',col:'#c9b892',w:8}
 };
+/* One row per plant. Sizes are feet at maturity.
+   key | name | latin | kind (F fruit tree, N nut tree, S shade and support, B shrub, V vine, H herb and perennial vegetable)
+   | spread | height | years to full size | coldest zone | warmest zone | chill hours needed | most days a year over 86 F it likes
+   | frost-free days needed | hours of sun wanted | water (L M H) | years to first harvest | native region (E east, W Pacific, SW southwest) | color | note */
+const PLANTS=`dwarf|Apple, dwarf|Malus domestica|F|9|9|6|3|10|150|150|100|6|M|3||#6b9a3c|Plant two kinds that bloom together. Under 500 chill hours choose Anna or Dorsett Golden; in humid areas choose Liberty or Enterprise.
+apple|Apple, semi-dwarf|Malus domestica|F|18|18|12|3|10|150|150|100|6|M|5||#5f8f3a|Plant two kinds that bloom together. Under 500 chill hours choose Anna or Dorsett Golden; in humid areas choose Liberty or Enterprise.
+pear|Pear, European|Pyrus communis|F|16|22|13|4|9|400|130|120|6|M|5||#6d9a45|Needs a second variety. Choose fire blight resistant kinds such as Moonglow or Harrow Sweet.
+apear|Pear, Asian|Pyrus pyrifolia|F|14|14|10|5|9|300|130|130|6|M|4||#7aa54b|Plant two varieties and thin the fruit hard.
+peach|Peach|Prunus persica|F|15|15|8|5|10|150|170|130|7|M|3||#86a24a|Self-fertile. Match the variety to local chill hours, and expect leaf curl and brown rot in wet areas.
+plum|Plum, Japanese or hybrid|Prunus salicina|F|15|16|9|4|10|200|150|130|6|M|4||#7c8f4c|Most need a second variety. Methley is self-fertile.
+aplum|Plum, American|Prunus americana|F|14|15|10|3|8|700|90|110|6|M|4|E|#7d9455|Suckers into a thicket. Good for wildlife hedges.
+tcherry|Cherry, tart|Prunus cerasus|F|14|14|9|4|7|800|60|120|6|M|4||#5c8a44|Self-fertile and small. Net against birds.
+scherry|Cherry, sweet|Prunus avium|F|22|28|15|5|8|600|70|130|7|M|5||#547f3f|Fruit cracks in wet summers. Stella and Lapins are self-fertile.
+apricot|Apricot|Prunus armeniaca|F|16|18|10|5|9|300|150|130|7|M|4||#87a552|Blooms very early, so late frosts often take the crop.
+fig|Fig|Ficus carica|F|14|14|8|7|10|100|250|150|7|L|2||#4f8a4a|Chicago Hardy and Celeste handle cold best and can regrow from the roots.
+persim|Persimmon, American|Diospyros virginiana|F|28|45|25|4|9|200|150|150|6|M|6|E|#5d8a3f|Usually needs male and female trees. Fruit is astringent until fully soft.
+apersim|Persimmon, Asian|Diospyros kaki|F|16|20|12|7|10|100|170|170|6|M|4||#6c9440|Fuyu is eaten firm. Few pests, so good for low-spray yards.
+pawpaw|Pawpaw|Asimina triloba|F|14|20|12|5|8|400|110|150|4|H|6|E|#6ba046|Takes part shade, especially when young. Plant two unrelated trees.
+service|Serviceberry|Amelanchier species|F|14|18|12|4|8|500|80|100|4|M|3|E|#6f9a55|Spring flowers, June berries and fall color. A good front yard tree.
+mulb|Mulberry, red|Morus rubra|F|32|42|25|5|9|300|150|140|6|M|5|E|#4d7d3a|Buy true red mulberry. White mulberry is invasive. Keep away from paving, since fruit stains.
+jujube|Jujube|Ziziphus jujuba|F|14|22|12|6|10|100|300|160|7|L|3||#7f9c47|Takes heat, drought and poor soil. Remove suckers.
+pom|Pomegranate|Punica granatum|F|11|11|8|7|10|100|300|180|7|L|3||#6e9440|Best in hot, dry summers. In zone 7 use Salavatski or Kazake.
+quince|Quince|Cydonia oblonga|F|14|14|10|5|9|300|120|140|6|M|4||#7f9f5a|Self-fertile. Fire blight is a problem in humid areas.
+corn|Cornelian cherry|Cornus mas|F|14|18|14|4|8|600|80|130|5|M|4||#5e8b45|Very early flowers for bees. Tart red fruit.
+loquat|Loquat|Eriobotrya japonica|F|18|20|10|8|10|0|250|250|6|M|4||#4a7c3b|Evergreen. Flowers in fall, so fruit is reliable only where winters stay above about 27 F.
+satsuma|Mandarin, satsuma|Citrus unshiu|F|10|10|8|9|11|0|250|260|7|M|3||#4b8a35|The most cold-hardy sweet citrus. Buy certified trees and follow state citrus rules.
+lemon|Lemon, Meyer|Citrus x meyeri|F|9|9|7|9|11|0|250|280|7|M|3||#5a9a38|Grow in a pot and bring indoors in colder zones. Follow state citrus rules.
+olive|Olive|Olea europaea|F|18|22|15|8|10|200|300|200|7|L|5||#8a9a76|Needs dry air to fruit well. Poor crops in humid areas. Restricted or invasive in parts of the Southwest.
+avocado|Avocado|Persea americana|F|24|30|14|9|11|0|200|300|6|M|4||#3f7a35|Mexican types such as Mexicola take the most cold. Must have fast drainage.
+mango|Mango|Mangifera indica|F|28|32|14|10|12|0|300|340|7|M|4||#467f33|Keep small by pruning. Choose disease-resistant kinds in humid areas.
+banana|Banana|Musa species|F|8|12|2|9|12|0|300|300|6|H|2||#7fb548|Heavy feeder. A good spot is beside a downspout or graywater outlet.
+papaya|Papaya|Carica papaya|F|7|12|2|10|12|0|300|330|7|M|1||#77ad4d|Fast and short-lived. Plant several.
+starf|Starfruit|Averrhoa carambola|F|20|22|12|10|12|0|250|340|6|M|3||#5b9440|Needs wind shelter.
+pecan|Pecan|Carya illinoinensis|N|55|80|45|6|9|300|200|180|7|H|8|E|#4a7a35|Far too large for most lots. Needs deep soil and a second variety.
+bwalnut|Walnut, black|Juglans nigra|N|50|70|45|4|9|700|130|140|7|M|10|E|#44732f|Roots release juglone, which harms tomatoes, apples and blueberries.
+hazel|Hazelnut, American or hybrid|Corylus americana hybrids|N|12|12|8|4|8|800|90|120|5|M|4|E|#7a9440|Plant two or more. Choose eastern filbert blight resistant kinds. Makes a good hedge.
+chestnut|Chestnut, Chinese or hybrid|Castanea mollissima|N|38|42|25|4|8|500|110|160|7|M|5||#577f2f|Plant two. Needs acid, well-drained soil. Burs are sharp.
+almond|Almond|Prunus dulcis|N|18|20|12|7|9|250|250|200|7|L|4||#8aa35c|Suited to dry springs. Crops fail in humid or late-frost areas.
+redbud|Redbud, eastern|Cercis canadensis|S|22|22|15|4|9|500|150|120|4|M|0|E|#7f9f63|Small shade tree with edible flowers.
+moak|Oak, white|Quercus alba|S|60|65|60|3|9|0|130|120|6|M|0|E|#3f6d33|Supports more wildlife than almost any other tree. Only for big yards.
+maple|Maple, sugar|Acer saccharum|S|42|60|50|3|8|0|60|110|5|M|30|E|#4f7f35|Syrup needs a trunk about 10 inches across and freezing nights.
+liveoak|Oak, southern live|Quercus virginiana|S|65|50|50|8|10|0|250|200|6|M|0|E|#3a6430|Wide evergreen shade for large southern lots.
+mesq|Mesquite, native|Prosopis species|S|25|25|15|7|11|0|300|200|7|L|4|SW|#7f9a5c|Fixes nitrogen and gives sweet pods. Buy a species native to your area.
+moringa|Moringa|Moringa oleifera|S|10|18|3|9|12|0|300|280|7|L|1||#8dbb5c|Edible leaves. Dies back in frost and regrows in zone 9.
+nblue|Blueberry, northern highbush|Vaccinium corymbosum|B|5|6|6|4|7|800|60|130|6|M|3|E|#4d7d5b|Needs acid soil, pH 4.5 to 5.5. Plant two varieties.
+sblue|Blueberry, southern highbush|Vaccinium hybrids|B|4|5|5|7|10|150|170|180|6|M|2||#588a63|Needs acid soil, pH 4.5 to 5.5. Good in pots.
+rblue|Blueberry, rabbiteye|Vaccinium virgatum|B|6|9|7|7|9|400|150|180|6|M|3|E|#467556|Needs acid soil and a second variety. The easiest blueberry for the South.
+rasp|Raspberry|Rubus idaeus|B|3|5|3|3|8|800|60|110|6|M|1||#62914b|Fall-bearing kinds can be mowed each winter. In hot areas give afternoon shade.
+blackb|Blackberry, thornless|Rubus hybrids|B|4|5|3|5|10|200|170|140|6|M|2||#53803d|Ouachita and Triple Crown suit yards. Do not plant Himalayan blackberry.
+goose|Gooseberry|Ribes hirtellum hybrids|B|4|4|4|3|8|800|60|100|4|M|2||#6d9b58|Takes part shade. Some states restrict Ribes, so check first.
+currant|Currant, red or white|Ribes rubrum|B|4|4|4|3|7|800|45|100|4|M|2||#6a9455|Takes part shade. Some states restrict Ribes, so check first.
+honey|Honeyberry|Lonicera caerulea|B|4|5|5|2|7|900|55|90|5|M|2||#6b9a7c|Ripens before strawberries. Plant two that bloom together.
+elder|Elderberry, American|Sambucus canadensis|B|8|9|4|3|9|300|150|120|5|H|2|E|#5a8f45|Good beside a rain garden. Cook the berries before eating.
+aronia|Aronia|Aronia melanocarpa|B|5|6|5|3|8|500|90|110|5|M|2|E|#4c7a3f|Very tough. Takes wet or dry spots.
+beachp|Beach plum|Prunus maritima|B|7|7|6|3|8|600|70|130|7|L|4|E|#7f9666|For sandy, salty and windy sites.
+huckle|Huckleberry, evergreen|Vaccinium ovatum|B|5|6|8|7|9|400|35|160|3|M|4|W|#3f6f4c|Native to the Pacific coast. Takes shade.
+ograpeW|Oregon grape|Berberis aquifolium|B|4|5|6|5|8|500|60|120|2|L|3|W|#3f7050|Tart berries. Holds dry shade.
+feijoa|Pineapple guava|Feijoa sellowiana|B|9|10|8|8|10|100|200|220|6|M|4||#7d9a7a|Evergreen hedge with edible petals and fruit.
+yaupon|Yaupon holly|Ilex vomitoria|B|9|14|10|7|10|0|200|180|4|M|1|E|#3f6b3b|Leaves make a caffeinated tea. The berries are not edible.
+tea|Tea camellia|Camellia sinensis|B|5|6|7|7|9|100|140|180|4|M|3||#44773f|Needs acid soil. Clip as a hedge.
+nopal|Prickly pear, spineless|Opuntia ficus-indica|B|6|7|5|8|11|0|300|200|7|L|2||#7fa368|Edible pads and fruit. Needs very fast drainage.
+chilt|Chiltepin pepper|Capsicum annuum var. glabriusculum|B|3|3|2|9|11|0|300|240|5|L|1|SW|#5f9447|Tiny hot peppers under light tree shade.
+straw|Strawberry|Fragaria x ananassa|B|1.3|0.7|1|3|10|0|180|100|6|M|1||#5fa04a|Good living mulch. In hot areas plant in fall.
+grape|Grape, American or hybrid|Vitis hybrids|V|8|6|4|4|10|100|200|150|7|L|3||#6f9a3f|Grow on a trellis or fence. Pick mildew-resistant kinds in humid areas.
+musc|Grape, muscadine|Vitis rotundifolia|V|12|6|4|7|9|200|200|200|7|M|3|E|#5b8a3a|The best grape for the humid South. Some need a pollinator vine.
+kiwi|Kiwi, hardy|Actinidia arguta|V|10|8|6|4|8|600|80|150|6|M|5||#5e944f|Needs male and female vines and a very strong trellis. Can spread in the Northeast, so keep it pruned.
+maypop|Passionflower, maypop|Passiflora incarnata|V|6|7|3|6|10|0|200|160|6|M|2|E|#6fa35a|Edible fruit and butterfly host. Spreads by runners.
+passion|Passionfruit|Passiflora edulis|V|10|8|2|10|12|0|250|320|6|M|1||#5b9549|Short-lived, so replant every few years.
+dragon|Dragon fruit|Selenicereus undatus|V|5|6|3|10|12|0|250|330|6|L|2||#6d9a62|Needs a strong post. Many kinds need hand pollination.
+hops|Hops|Humulus lupulus|V|4|14|3|4|8|600|80|120|6|M|2||#7aa84f|Gives quick summer shade on a tall line. Toxic to dogs.
+aspar|Asparagus|Asparagus officinalis|H|1.5|4|3|3|8|500|120|110|6|M|3||#86ad67|Crops for 15 years or more. Give it a bed of its own.
+rhub|Rhubarb|Rheum x hybridum|H|4|3|3|3|7|500|40|90|5|M|2||#5c9142|Eat the stalks only. Leaves are poisonous.
+artic|Artichoke, globe|Cynara cardunculus|H|4|4|2|7|10|100|90|180|6|M|1||#93a88b|Perennial in mild winters. Grow as an annual in cold ones.
+sunch|Sunchoke|Helianthus tuberosus|H|2.5|8|1|3|8|0|120|120|6|M|1|E|#8aa848|Very productive and spreads hard. Contain it.
+gnut|Groundnut|Apios americana|H|2|6|2|4|9|0|130|140|4|H|2|E|#6d9b4f|Climbing legume that fixes nitrogen and has edible tubers.
+comf|Comfrey, Bocking 14|Symphytum x uplandicum|H|3|3|2|4|9|0|130|100|4|M|1||#5f8f50|Sterile kind, for mulch and compost. Hard to remove once planted. Not for eating.
+chive|Chives|Allium schoenoprasum|H|1|1|1|3|9|0|150|90|5|M|1||#6fa257|Flowers feed bees. Plant around fruit trees.
+wonion|Walking onion|Allium x proliferum|H|1|2|1|3|9|0|170|90|5|M|1||#79a964|Perennial green onions.
+sorrel|Sorrel|Rumex acetosa|H|1.3|1|1|4|8|0|80|90|4|M|1||#5f9f45|One of the first spring greens.
+rosem|Rosemary|Salvia rosmarinus|H|4|4|3|7|10|0|250|160|6|L|1||#6c8c72|Arp takes the most cold. Needs fast drainage.
+sage|Sage, garden|Salvia officinalis|H|2.5|2|2|5|9|0|160|110|6|L|1||#93a58f|Short-lived in wet soil.
+thyme|Thyme|Thymus vulgaris|H|1|0.7|1|5|9|0|170|100|6|L|1||#7d9a72|Good edging between stepping stones.
+oreg|Oregano|Origanum vulgare|H|2|1.5|1|5|10|0|200|110|6|L|1||#74a05c|Bees love the flowers.
+lav|Lavender, English|Lavandula angustifolia|H|2.5|2|2|5|8|0|110|110|7|L|1||#8f86b8|In humid heat grow Phenomenal, a tougher hybrid.
+mint|Mint|Mentha species|H|2|1.5|1|3|9|0|170|90|3|H|1||#5fa764|Grow in a pot, since runners spread fast.
+lbalm|Lemon balm|Melissa officinalis|H|2|2|1|4|9|0|150|100|4|M|1||#86b45c|Self-sows. Cut before it sets seed.
+echin|Coneflower|Echinacea purpurea|H|1.7|3|2|4|9|0|140|110|5|L|2|E|#c07ab0|Feeds pollinators and finches.
+bbalm|Bee balm|Monarda species|H|2.5|3|2|4|9|0|130|110|5|M|1|E|#c4607f|Leaves make tea. Hummingbirds visit the flowers.
+lgrass|Lemongrass|Cymbopogon citratus|H|3|4|1|9|12|0|300|240|6|M|1||#a5bf62|Grow in a pot in colder zones.`.split('\n').map(l=>{const a=l.split('|');return{k:a[0],n:a[1],la:a[2],kd:a[3],w:+a[4],h:+a[5],y:+a[6],z0:+a[7],z1:+a[8],ch:+a[9],hot:+a[10],ff:+a[11],sun:+a[12],wa:a[13],br:+a[14],nat:a[15],col:a[16],nt:a[17]}});
+/* Vegetables: key | name | c cool or w warm season | days to harvest | sow or set out from, to (days after last spring frost) | sun hours | note */
+const CROPS=`lettuce|Lettuce|c|50|-28|14|4
+spinach|Spinach|c|45|-42|0|4
+kale|Kale|c|60|-35|14|4
+chard|Swiss chard|c|55|-14|45|4
+peas|Peas|c|65|-42|-7|5
+broc|Broccoli|c|70|-28|7|6
+cabb|Cabbage|c|75|-28|7|5
+carrot|Carrot|c|70|-21|30|6
+beet|Beet|c|55|-28|30|5
+radish|Radish|c|28|-28|21|5
+potato|Potato|c|95|-21|21|6
+onion|Onion sets|c|100|-35|0|6
+tomato|Tomato|w|75|7|50|7
+pepper|Pepper|w|80|14|50|7
+eggpl|Eggplant|w|75|14|50|7
+beans|Beans|w|55|7|60|6
+cuke|Cucumber|w|58|10|50|6
+squash|Summer squash|w|52|7|55|6
+wsquash|Winter squash|w|100|7|35|7
+corn_|Sweet corn|w|80|3|40|7
+melon|Melon|w|85|14|40|7
+okra|Okra|w|58|14|60|7
+swpot|Sweet potato|w|105|14|45|7
+basil|Basil|w|55|10|60|5`.split('\n').map(l=>{const a=l.split('|');return{k:a[0],n:a[1],t:a[2],d:+a[3],a:+a[4],b:+a[5],sun:+a[6]}});
+/* Hot days a year needed to grow or ripen well; plants that dislike humid summers, need humidity, or need acid soil. */
+const HEAT={pecan:40,mesq:40,nopal:20,chilt:30,musc:40,lgrass:20,liveoak:30,yaupon:20,pom:25,jujube:20,persim:10,apersim:15,moringa:30,satsuma:20,lemon:10,mango:30,papaya:30,starf:30,dragon:25,almond:20,olive:10,maypop:15,pawpaw:10,sunch:0},DRY=['olive','almond','mesq','nopal','pom'],HUMID=['starf','papaya'],ACID=['nblue','sblue','rblue','tea','huckle','chestnut'],HOTV={melon:12,okra:15,swpot:15,eggpl:10};
+
+const KD={F:'Fruit trees',N:'Nut trees',S:'Shade and support trees',B:'Berries and shrubs',V:'Vines',H:'Herbs and perennial vegetables'},WA={L:'low water',M:'medium water',H:'likes moist soil'};
+for(const q of PLANTS)T[q.k]={c:'Plants',n:q.n,tree:1,bush:/[BVH]/.test(q.kd)?1:0,col:q.col,w:q.w,h:q.h,y:q.y,pl:q};
+T.berry.c='Plants';T.oak.n='Other shade tree';T.pine.n='Other evergreen';
 for(const k in T)if(T[k].tree)T[k].g='pt';
 /* Starting sizes on lots, in place of the farm sizes above. */
-const SMALL={swale:{w:3,dp:.75,len:40},pond:{dp:2},tank:{w:4,h:6},coop:{w:6,d:4,h:6},green:{w:10,d:8,h:8},shed:{w:10,d:8,h:9},compost:{w:7,d:3,h:3},bed:{w:8,d:4,h:1.5},orchard:{sp:12},path:{w:3},goat:{w:10,d:8,h:8},solar:{w:14,d:6,h:5}};
-const small=()=>S.size<=220,sizes=k=>{const t=small()&&SMALL[k]?{...T[k],...SMALL[k]}:T[k],o={};for(const q of['w','d','h','dp','sp'])if(t[q])o[q]=t[q];return o},swLen=()=>small()?SMALL.swale.len:T.swale.len;
-const icon=t=>{const f=`fill="${t.col}" stroke="#0005"`;return `<svg viewBox="0 0 26 26" aria-hidden="true">${t.tree?(t.cone?`<path d="M13 2l8 19H5z" ${f}/>`:`<path d="M12 14h2v10h-2z" fill="#7a5a3c"/><circle cx="13" cy="${t.bush?15:10}" r="${t.bush?7:8.5}" ${f}/>`):t.g=='area'?`<path d="M4 7l10-4 9 8-4 11-13-2z" ${f}/>`:t.g=='pt'?(t.gable?`<path d="M3 12l10-8 10 8v11H3z" ${f}/>`:t.round?`<rect x="6" y="5" width="14" height="17" rx="4" ${f}/>`:`<rect x="3" y="8" width="20" height="11" rx="1" ${f}/>`):`<path d="M3 19c6-12 13 2 20-12" fill="none" stroke="${t.col}" stroke-width="4" stroke-linecap="round"/>`}</svg>`};
+const SMALL={swale:{w:3,dp:.75,len:40},pond:{dp:2},tank:{w:4,h:6},coop:{w:6,d:4,h:6},green:{w:10,d:8,h:8},shed:{w:10,d:8,h:9},compost:{w:7,d:3,h:3},bed:{w:8,d:4,h:1.5},orchard:{sp:12},path:{w:3},goat:{w:10,d:8,h:8},solar:{w:14,d:6,h:5},mandala:{w:24,h:.8,n_:6},spiral:{w:26,h:.7,bw:3.5,pw:2.5},lanes:{w:36,d:24,h:.6,bw:3,sp:10}};
+const small=()=>S.size<=220,sizes=k=>{const t=small()&&SMALL[k]?{...T[k],...SMALL[k]}:T[k],o={};for(const q of['w','d','h','dp','sp','bw','pw','n_'])if(t[q])o[q]=t[q];if(t.mixed)o.mix=defMix();return o},swLen=()=>small()?SMALL.swale.len:T.swale.len;
+const icon=t=>{const f=`fill="${t.col}" stroke="#0005"`;return `<svg viewBox="0 0 26 26" aria-hidden="true">${t.ic?t.ic:t.tree?(t.cone?`<path d="M13 2l8 19H5z" ${f}/>`:`<path d="M12 14h2v10h-2z" fill="#7a5a3c"/><circle cx="13" cy="${t.bush?15:10}" r="${t.bush?7:8.5}" ${f}/>`):t.g=='area'?`<path d="M4 7l10-4 9 8-4 11-13-2z" ${f}/>`:t.g=='pt'?(t.gable?`<path d="M3 12l10-8 10 8v11H3z" ${f}/>`:t.round?`<rect x="6" y="5" width="14" height="17" rx="4" ${f}/>`:`<rect x="3" y="8" width="20" height="11" rx="1" ${f}/>`):`<path d="M3 19c6-12 13 2 20-12" fill="none" stroke="${t.col}" stroke-width="4" stroke-linecap="round"/>`}</svg>`};
 
 /* Statewide parcel layers that are open to the public. Add your counties here. */
 const PARCELS=[
@@ -198,7 +330,7 @@ const PARCELS=[
 ];
 
 /* ---------- State ---------- */
-let S={name:'My plan',lat:0,lon:0,size:300,N:0,src:'',place:'',boundary:[],items:[],rain:40,storm:2,run:30,sample:false,ex:null,wind:null,zf:100,exh:40};
+let S={name:'My plan',lat:0,lon:0,size:300,N:0,src:'',place:'',boundary:[],items:[],rain:40,storm:2,run:30,sample:false,ex:null,wind:null,cli:null,zf:100,exh:40};
 let H,D,SM,flow,photo=null,sel=null,tool=null,draft=[],hover=null,undo=[],redo=[],topV=false,layer='land',on={C:1,F:0,Z:0,L:1,S:1,E:1},day=172,hour=10,year=10,mv=null,layersFound=[],nid=1;
 const mLat=111320,mLon=()=>111320*Math.cos(S.lat*Math.PI/180);
 const toLL=p=>[S.lon+p[0]/mLon(),S.lat-p[1]/mLat],toXZ=l=>[(l[0]-S.lon)*mLon(),(S.lat-l[1])*mLat];
@@ -221,7 +353,7 @@ function rng(s){return()=>{s=Math.imul(s^s>>>15,1|s);s=s+Math.imul(s^s>>>7,61|s)
 /* ---------- Terrain maths ---------- */
 function blur(A,n,r){let a=Float32Array.from(A),b=new Float32Array(n*n);for(let pass=0;pass<2;pass++)for(let dir=0;dir<2;dir++){const st=dir?n:1,ot=dir?1:n;for(let l=0;l<n;l++){for(let i=0;i<n;i++){let s=0,c=0;for(let k=-r;k<=r;k++){const q=i+k;if(q>=0&&q<n){s+=a[l*ot+q*st];c++}}b[l*ot+i*st]=s/c}}[a,b]=[b,a]}return a}
 /* Fill pits with a priority flood, then send each cell to the neighbour it was reached from. */
-let flowKey='';const bldgs=()=>S.items.filter(i=>i.k=='exb'||T[i.k].gable),footprint=i=>{if(i.pts)return i.pts;const a=(i.r||0)*Math.PI/180,w=i.w*FT/2,d=(i.d||i.w)*FT/2;return[[-w,-d],[w,-d],[w,d],[-w,d]].map(([x,z])=>[i.p[0]+x*Math.cos(a)-z*Math.sin(a),i.p[1]+x*Math.sin(a)+z*Math.cos(a)])};
+let flowKey='';const bldgs=()=>S.items.filter(i=>i.k=='exb'||T[i.k].gable),footprint=i=>{if(i.pts)return i.pts;if(T[i.k].ring){const o=[];for(let a=0;a<24;a++)o.push([i.p[0]+Math.cos(a*Math.PI/12)*i.w*FT/2,i.p[1]+Math.sin(a*Math.PI/12)*i.w*FT/2]);return o}const a=(i.r||0)*Math.PI/180,w=i.w*FT/2,d=(i.d||i.w)*FT/2;return[[-w,-d],[w,-d],[w,d],[-w,d]].map(([x,z])=>[i.p[0]+x*Math.cos(a)-z*Math.sin(a),i.p[1]+x*Math.sin(a)+z*Math.cos(a)])};
 /* Calls f(index) for each cell of an n by n grid inside the polygon. */
 function cellsIn(P,n,f){const u=v=>(v/S.size+.5)*(n-1),b=[0,1].map(a=>[Math.max(0,Math.floor(Math.min(...P.map(p=>u(p[a]))))),Math.min(n-1,Math.ceil(Math.max(...P.map(p=>u(p[a])))))]);for(let j=b[1][0];j<=b[1][1];j++)for(let i=b[0][0];i<=b[0][1];i++)if(inside([(i/(n-1)-.5)*S.size,(j/(n-1)-.5)*S.size],P))f(j*n+i)}
 /* Buildings stand in the way of surface water, so they are raised first. */
@@ -297,6 +429,7 @@ function rowsIn(P,gap){const x=P.map(p=>p[0]),z=P.map(p=>p[1]),o=[];const gg=Mat
 function fencing(g,P,m){const L=[],ps=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=dist(a,b),n=Math.max(1,Math.round(l/2.6));for(let k=0;k<n+(i==P.length-1);k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;ps.push([x,Y(x,z),z]);L.push([x,Y(x,z)+.55,z,.13,1.3,.13])}}inst(g,G.box,m,L);const v=[];for(let i=1;i<ps.length;i++)for(const h of[.45,.85,1.15])v.push(ps[i-1][0],ps[i-1][1]+h,ps[i-1][2],ps[i][0],ps[i][1]+h,ps[i][2]);const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.add(new THREE.LineSegments(e,new THREE.LineBasicMaterial({color:m.color})))}
 function build(it){const t=T[it.k],g=new THREE.Group();g.userData.id=it.id;
  if(t.tree){const f=grow(t.y);treeParts(g,t,it.p[0],Y(...it.p),it.p[1],it.w*FT*f,it.h*FT*f)}
+ else if(t.pat)buildPat(g,it);
  else if(t.g=='pt'){const w=it.w*FT,d=(it.d||it.w)*FT,h=it.h*FT,m=mat(t.col,t.glass?{transparent:true,opacity:.55}:{}),b=new THREE.Group();b.position.set(it.p[0],Y(...it.p),it.p[1]);b.rotation.y=-(it.r||0)*Math.PI/180;g.add(b);
   if(t.round){add(b,G.cyl,m,0,h/2-.1,0,w,h+.2,w);add(b,G.cap,mat('#44606b'),0,h+w*.07,0,w,w*.14,w)}
   else if(it.k=='pot'){add(b,G.cyl,m,0,h/2-.05,0,w,h+.1,w);add(b,G.ball,mat('#5f9a40'),0,h*1.5,0,w*1.3,h*1.5,w*1.3)}
@@ -320,18 +453,18 @@ const drop=g=>g.traverse(o=>{if(o.geometry&&!Object.values(G).includes(o.geometr
 function objects(){while(IG.children.length){drop(IG.children[0]);IG.remove(IG.children[0])}for(const it of S.items){const g=build(it);if(it.k=='exb'&&!on.E)g.visible=false;IG.add(g)}exTrees();skyArcs();overlay();labels();dirty=true}
 function overlay(){while(OV.children.length){drop(OV.children[0]);OV.remove(OV.children[0])}
  const line=(P,c,w=1)=>{const o=[];for(let i=0;i<P.length;i++){if(i){const a=P[i-1],b=P[i],n=Math.ceil(dist(a,b)/2);for(let k=1;k<=n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}else o.push(P[0])}if(o.length<2)return;const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(o.map(p=>new THREE.Vector3(p[0],Y(...p)+.25,p[1]))),Math.min(900,o.length*2),S.size*.0011*w,5);OV.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c})))};
- const it=S.items.find(i=>i.id==sel);if(it){if(it.p){const t=T[it.k],r=Math.max(1.2,(t.tree?it.w*grow(t.y)/2:Math.hypot(it.w,it.d||it.w)/2)*FT+.6),c=[];for(let a=0;a<=48;a++)c.push([it.p[0]+Math.cos(a*Math.PI/24)*r,it.p[1]+Math.sin(a*Math.PI/24)*r]);line(c,'#ffb347')}else line(T[it.k].g=='area'?[...it.pts,it.pts[0]]:it.pts,'#ffb347')}
+ const it=S.items.find(i=>i.id==sel);if(it){if(it.p&&(T[it.k].pat||T[it.k].d)){const P=footprint(it);line([...P,P[0]],'#ffb347')}else if(it.p){const t=T[it.k],r=Math.max(1.2,(t.tree?it.w*grow(t.y)/2:Math.hypot(it.w,it.d||it.w)/2)*FT+.6),c=[];for(let a=0;a<=48;a++)c.push([it.p[0]+Math.cos(a*Math.PI/24)*r,it.p[1]+Math.sin(a*Math.PI/24)*r]);line(c,'#ffb347')}else line(T[it.k].g=='area'?[...it.pts,it.pts[0]]:it.pts,'#ffb347')}
  const area_=tool&&(tool=='boundary'||T[tool]?.g=='area');if(tool&&draft.length){const P=hover?[...draft,hover]:draft;line(area_&&P.length>2?[...P,P[0]]:P,'#ff6a2b');for(const p of draft){const m=new THREE.Mesh(G.ball,new THREE.MeshBasicMaterial({color:'#fff'}));m.position.set(p[0],Y(...p)+.3,p[1]);m.scale.setScalar(S.size*.007);OV.add(m)}}
  else if(tool=='swale'&&hover){const P=trace(hover,swLen());if(P.length>2)line(P,'#2f7fae')}
  else if(tool&&T[tool]?.g=='pt'&&hover){const r=(sizes(tool).w||2)*FT/2,c=[];for(let a=0;a<=24;a++)c.push([hover[0]+Math.cos(a*Math.PI/12)*r,hover[1]+Math.sin(a*Math.PI/12)*r]);line(c,'#ff6a2b')}
- dirty=true}
+ handles();dirty=true}
 let lab=[];
 function labels(){$('labels').textContent='';lab=[];const tag=(t,c,x,z,u=2)=>{const e=document.createElement('span');e.textContent=t;e.className=c;$('labels').append(e);lab.push([e,new THREE.Vector3(x,Y(x,z)+u,z)])};if(on.S)sectorTags(tag);if(on.Z)for(const l of zoneL)tag('Zone '+l[0],'zone',l[1],l[2],1);if(!on.L)return;for(const it of S.items){const t=T[it.k];if((it.k=='exb'&&(!on.E||!it.main)&&!it.name)||(t.tree||t.g=='line'||it.k=='bed'||it.k=='hive')&&!it.name)continue;const e=document.createElement('span');e.textContent=it.name||(it.main?'House':t.n);$('labels').append(e);const p=pos(it);lab.push([e,new THREE.Vector3(p[0],Y(...p)+(it.h?it.h*FT+1.5:2),p[1])])}}
 
 /* ---------- Refresh ---------- */
 function refresh(){const fk=JSON.stringify(bldgs().map(footprint));if(fk!=flowKey){flowKey=fk;flow=computeFlow()}makeD();liftGround();computeZones();paint();objects();legend();panel();stats();sitePanel();store();sunSoon()}
-function setSite(){nid=Math.max(0,...S.items.map(i=>i.id))+1;SM=blur(H,S.N,Math.max(1,Math.round((small()?1.3:2.2)/cell())));flowKey='';flow=computeFlow();buildGround();drawBase();$('site').textContent=S.place+' · '+S.src;refresh();setSun();['rain','storm','run','zf','exh'].forEach(k=>$(k).value=S[k]);$('pname').value=S.name;fit()}
-function fit(){topV=false;exTrees();$('view').textContent='Top view';ctl.enableRotate=true;ctl.mouseButtons.LEFT=THREE.MOUSE.ROTATE;ctl.touches.ONE=THREE.TOUCH.ROTATE;const ext=S.boundary.length>2?Math.max(...S.boundary.flat().map(Math.abs))*2:S.size,s=Math.min(S.size,ext*1.45),m=Y(0,0),k=cam.aspect<1?1.35:1;cam.position.set(s*.12*k,m+s*.52*k,s*.82*k);ctl.target.set(0,m,s*.03);ctl.update()}
+function setSite(){nid=Math.max(0,...S.items.map(i=>i.id))+1;SM=blur(H,S.N,Math.max(1,Math.round((small()?1.3:2.2)/cell())));flowKey='';flow=computeFlow();buildGround();drawBase();$('site').textContent=S.place+' · '+S.src;refresh();setSun();['rain','storm','run','zf','exh'].forEach(k=>$(k).value=S[k]);$('pname').value=S.name;plantUI();frame()}
+function frame(){topV=false;exTrees();$('view').textContent='Top view';ctl.enableRotate=true;ctl.mouseButtons.LEFT=THREE.MOUSE.ROTATE;ctl.touches.ONE=THREE.TOUCH.ROTATE;const ext=S.boundary.length>2?Math.max(...S.boundary.flat().map(Math.abs))*2:S.size,s=Math.min(S.size,ext*1.45),m=Y(0,0),k=cam.aspect<1?1.35:1;cam.position.set(s*.12*k,m+s*.52*k,s*.82*k);ctl.target.set(0,m,s*.03);ctl.update()}
 const snap=()=>JSON.stringify({b:S.boundary,i:S.items,t:S.ex?.t});
 function mark(){undo.push(snap());if(undo.length>80)undo.shift();redo=[]}
 function back(a,b){if(!a.length)return;b.push(snap());const o=JSON.parse(a.pop());S.boundary=o.b;S.items=o.i;if(S.ex&&o.t)S.ex.t=o.t;if(!S.items.some(i=>i.id==sel))sel=null;refresh()}
@@ -339,15 +472,16 @@ function back(a,b){if(!a.length)return;b.push(snap());const o=JSON.parse(a.pop()
 /* ---------- Panel ---------- */
 let tab='design';const show=t=>{tab=t;for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t==t);['land','design','zones','water','plan'].forEach(i=>$(i).hidden=i!=t)};
 $('tabs').onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
-const cats=[...new Set(Object.values(T).map(t=>t.c))];
+const cats=[...new Set(Object.values(T).map(t=>t.c))].filter(c=>c!='Plants');
 $('palette').innerHTML=cats.map(c=>`<h3>${c}</h3><div class="pal">${Object.entries(T).filter(e=>e[1].c==c).map(([k,t])=>`<button data-k="${k}" aria-pressed="false">${icon(t)}${t.n}</button>`).join('')}</div>`).join('');
 $('palette').onclick=e=>{const b=e.target.closest('button');if(b)setTool(tool==b.dataset.k?null:b.dataset.k)};
-const LAB={w:'Width, ft',d:'Depth, ft',h:'Height, ft',r:'Turn, degrees',dp:'Depth, ft',len:'Length, ft',sp:'Tree spacing, ft'};
+const LAB={bw:'Bed width, ft',pw:'Path width, ft',n_:'Keyhole beds',w:'Width, ft',d:'Depth, ft',h:'Height, ft',r:'Turn, degrees',dp:'Depth, ft',len:'Length, ft',sp:'Tree spacing, ft'};
 function panel(){const it=S.items.find(i=>i.id==sel),B=$('selbox');if(!it){B.innerHTML='<p class="s">Choose something below, then tap the land. Tap an item in the view to change it.</p>';return}
- const t=T[it.k],f=t.tree?['w','h']:t.round?['w','h']:t.g=='pt'?['w','d','h','r']:it.k=='swale'?['len','w','dp']:it.k=='pond'?['dp']:it.k=='exb'?['h']:it.k=='raing'?['dp']:it.k=='orchard'?['sp']:it.k=='hedge'||it.k=='trellis'?['w','h']:t.g=='line'&&it.k!='fence'?['w']:[];
- let info='';if(it.k=='raing')info=`${nf(area(it.pts)*10.764)} sq ft, holds about ${nf(rgGal(it))} gallons`;else if(it.k=='tank'||it.k=='barrel')info=nf(tankGal(it))+' gallons';else if(it.k=='swale')info=`${nf(plen(it.pts)/FT)} ft long, holds about ${nf(swGal(it))} gallons`;else if(it.k=='pond')info=`${nf(area(it.pts)*10.764)} sq ft, about ${nf(pondGal(it))} gallons`;else if(it.k=='coop')info=`Room for about ${Math.floor(it.w*it.d/4)} hens at 4 sq ft each`;else if(it.k=='crun')info=`${nf(area(it.pts)*10.764)} sq ft, room for ${Math.floor(area(it.pts)*10.764/10)} hens at 10 sq ft each`;else if(it.k=='orchard')info=`About ${rowsIn(it.pts,it.sp*FT).length} trees`;else if(t.g=='area')info=`${nf(area(it.pts)*10.764)} sq ft`;else if(t.g=='line')info=`${nf(plen(it.pts)/FT)} ft long`;else if(t.tree)info=`Full size in about ${t.y} years`;
- B.innerHTML=`<div class="sel"><h2>${t.n}</h2><div class="s" id="info">${info}</div><div class="s" id="suninfo">${sunLine(it)}</div><label for="f_name">Label</label><input id="f_name" maxlength="40" value="${esc(it.name||'')}" placeholder="${t.n}"><div class="two">${f.map(k=>`<div><label for="f_${k}">${t.tree&&k=='w'?'Full spread, ft':t.tree&&k=='h'?'Full height, ft':t.round&&k=='w'?'Across, ft':LAB[k]}</label><input type="number" id="f_${k}" value="${it[k]||0}" min="${k=='r'?-360:.5}" step="any"></div>`).join('')}</div>${it.k=='exb'?`<label class="ck"><input type="checkbox" id="f_main" ${it.main?'checked':''}>This is the house</label>`:''}${isRoof(t)||it.k=='exb'?`<label class="ck"><input type="checkbox" id="f_rain" ${rains(it)?'checked':''}>Collect rain from this roof</label>`:''}<div class="row">${it.p?'<button id="dup">Duplicate</button>':''}<button id="del">Delete</button><button id="done">Done</button></div></div>`;
- B.onchange=e=>{const k=e.target.id.slice(2);if(k=='name'){mark();it.name=e.target.value.trim()}else if(k=='rain'){mark();it.rain=e.target.checked}else if(k=='main'){mark();const v=e.target.checked;S.items.forEach(i=>{delete i.main;delete i.auto});if(v)it.main=true}else{const v=parseFloat(e.target.value);if(!isFinite(v)||(k!='r'&&v<=0)){e.target.value=it[k]||0;return}mark();it[k]=k=='r'?v:Math.min(v,k=='len'?3000:300);if(k=='len')it.pts=trace(it.at,it.len)}refresh()};
+ const t=T[it.k],f=it.k=='keyhole'?['w','h','r']:it.k=='mandala'?['w','n_','h','r']:it.k=='spiral'?['w','bw','pw','r']:it.k=='lanes'?['w','d','bw','sp','r']:t.tree?['w','h']:t.round?['w','h']:t.g=='pt'?['w','d','h','r']:it.k=='swale'?['len','w','dp']:it.k=='pond'?['dp']:it.k=='exb'?['h']:it.k=='raing'?['dp']:it.k=='orchard'?['sp']:it.k=='hedge'||it.k=='trellis'?['w','h']:t.g=='line'&&it.k!='fence'?['w']:[];
+ let info='';if(t.pat)info=patInfo(it);else if(it.k=='raing')info=`${nf(area(it.pts)*10.764)} sq ft, holds about ${nf(rgGal(it))} gallons`;else if(it.k=='tank'||it.k=='barrel')info=nf(tankGal(it))+' gallons';else if(it.k=='swale')info=`${nf(plen(it.pts)/FT)} ft long, holds about ${nf(swGal(it))} gallons`;else if(it.k=='pond')info=`${nf(area(it.pts)*10.764)} sq ft, about ${nf(pondGal(it))} gallons`;else if(it.k=='coop')info=`Room for about ${Math.floor(it.w*it.d/4)} hens at 4 sq ft each`;else if(it.k=='crun')info=`${nf(area(it.pts)*10.764)} sq ft, room for ${Math.floor(area(it.pts)*10.764/10)} hens at 10 sq ft each`;else if(it.k=='orchard')info=`About ${rowsIn(it.pts,it.sp*FT).length} trees`;else if(t.g=='area')info=`${nf(area(it.pts)*10.764)} sq ft`;else if(t.g=='line')info=`${nf(plen(it.pts)/FT)} ft long`;else if(t.pl){const q=t.pl,f=fit(q);info=`<i>${q.la}</i><br>${f.s?esc(f.w.join(' '))+'<br>':''}${q.br?`First harvest in about ${q.br} ${q.br>1?'years':'year'}, `:'Full size in about '+q.y+' years, '}wants ${q.sun}+ hours of sun, ${WA[q.wa]}.<br>${q.nt}`}else if(t.tree)info=`Full size in about ${t.y} years`;
+ B.innerHTML=`<div class="sel"><h2>${t.n}</h2><div class="s" id="info">${info}</div><div class="s" id="suninfo">${sunLine(it)}</div><label for="f_name">Label</label><input id="f_name" maxlength="40" value="${esc(it.name||'')}" placeholder="${t.n}"><div class="two">${f.map(k=>`<div><label for="f_${k}">${t.tree&&k=='w'?'Full spread, ft':t.tree&&k=='h'?'Full height, ft':(t.round||t.ring)&&k=='w'?'Across, ft':it.k=='lanes'&&k=='w'?'Row length, ft':it.k=='lanes'&&k=='d'?'Total width, ft':it.k=='lanes'&&k=='sp'?'Row to row, ft':LAB[k]}</label><input type="number" id="f_${k}" value="${it[k]||0}" min="${k=='r'?-360:.5}" step="any"></div>`).join('')}</div>${it.k=='exb'?'':'<div class="row"><button id="smaller">Smaller</button><button id="larger">Larger</button><button id="zoomto">Zoom in</button></div><p class="s">'+(it.pts&&it.k!='swale'?'Drag a white dot to reshape it, or a small dot to add a corner. Zoom in to see more dots. Drop a corner on its neighbor to remove it.':it.k=='swale'?'Drag either end to change the length.':'Drag a white dot to resize'+(t.tree||t.round?'':', or the round arrow to turn')+'.')+' Drag the item itself to move it.</p>'}${it.k=='lanes'?'<div class="row"><button id="onc">Rows on contour</button><button id="ns">Rows north to south</button></div>':''}${/^(garden|bed|green|pot|keyhole|mandala)$/.test(it.k)?cropBox(it):t.mixed?mixBox(it):''}${it.k=='exb'?`<label class="ck"><input type="checkbox" id="f_main" ${it.main?'checked':''}>This is the house</label>`:''}${isRoof(t)||it.k=='exb'?`<label class="ck"><input type="checkbox" id="f_rain" ${rains(it)?'checked':''}>Collect rain from this roof</label>`:''}<div class="row">${it.p?'<button id="dup">Duplicate</button>':''}<button id="del">Delete</button><button id="done">Done</button></div></div>`;
+ B.onchange=e=>{if(e.target.dataset.m){mark();const c=new Set(it.mix||[]);e.target.checked?c.add(e.target.dataset.m):c.delete(e.target.dataset.m);it.mix=[...c];objects();stats();store();sunSoon();$('info').innerHTML=patInfo(it);return}if(e.target.dataset.c){mark();const c=new Set(it.crops||[]);e.target.checked?c.add(e.target.dataset.c):c.delete(e.target.dataset.c);it.crops=[...c];stats();store();return}const k=e.target.id.slice(2);if(k=='name'){mark();it.name=e.target.value.trim()}else if(k=='rain'){mark();it.rain=e.target.checked}else if(k=='main'){mark();const v=e.target.checked;S.items.forEach(i=>{delete i.main;delete i.auto});if(v)it.main=true}else{const v=parseFloat(e.target.value);if(!isFinite(v)||(k!='r'&&v<=0)){e.target.value=it[k]||0;return}mark();it[k]=k=='r'?v:k=='n_'?Math.max(3,Math.min(8,Math.round(v))):Math.min(v,k=='len'?3000:300);if(k=='len')it.pts=trace(it.at,it.len)}refresh()};
+ if($('smaller')){$('zoomto').onclick=()=>zoomTo(it);$('smaller').onclick=()=>scaleIt(it,1/1.1);$('larger').onclick=()=>scaleIt(it,1.1)}if($('onc')){$('onc').onclick=()=>{const g=grad(...it.p);if(Math.hypot(...g)<.01)return say('This spot is nearly flat, so any direction works.');mark();it.r=Math.round(Math.atan2(g[0],-g[1])*180/Math.PI);refresh()};$('ns').onclick=()=>{mark();it.r=90;refresh()}}
  if($('dup'))$('dup').onclick=()=>{mark();const c={...it,id:nid++,p:[it.p[0]+it.w*FT*1.2,it.p[1]]};S.items.push(c);sel=c.id;refresh()};$('del').onclick=remove;$('done').onclick=()=>{sel=null;overlay();panel()}}
 function remove(){if(!sel)return;mark();S.items=S.items.filter(i=>i.id!=sel);sel=null;refresh()}
 const isRoof=t=>t.gable,rains=i=>i.k=='exb'?i.rain===true:!!T[i.k].gable&&i.rain!==false,roofA=i=>i.k=='exb'?area(i.pts)*10.764:i.w*i.d,tankGal=i=>Math.PI*(i.w/2)**2*i.h*GAL,swGal=i=>plen(i.pts)/FT*i.w*i.dp*.5*GAL,rgGal=i=>area(i.pts)*10.764*i.dp*GAL,pondGal=i=>area(i.pts)*10.764*i.dp*.5*GAL;
@@ -360,7 +494,7 @@ function stats(){const I=S.items,by=k=>I.filter(i=>i.k==k),roofs=I.filter(rains)
  const rgs=by('raing').reduce((s,i)=>s+rgGal(i),0),rq=ra*S.storm*.623*.85;$('rgs').textContent=ra?`Your roofs shed about ${nf(rq)} gallons in this storm. Rain gardens hold ${nf(rgs)} and barrels or tanks hold ${nf(tg)}, ${rgs+tg>=rq?'enough for all of it.':`which leaves ${nf(rq-rgs-tg)} to overflow. A 6 inch deep rain garden of about ${nf((rq-rgs-tg)/GAL/.5)} sq ft more would hold it.`}`:'Collect rain from a roof to size a rain garden.';
  $('sw').innerHTML=sw.length?`<dl>${sw.map(i=>{const q=(C[i.id]||0)*10.764*S.storm/12*GAL*S.run/100,cap=swGal(i),nm=i.name||'Swale '+ ++n;i._n=nm;if(q>cap)chk.push(`${esc(nm)} would overflow in this storm: about ${nf(q)} gallons arrive and it holds ${nf(cap)}. Give it a level spillway, or make it longer or wider.`);return `<dt>${esc(nm)}<br><small>${land((C[i.id]||0)/4046.86)} drain${small()?'s':''} to it, ${nf(q)} gal in this storm</small></dt><dd>holds ${nf(cap)} gal</dd>`}).join('')}</dl>`:'<p class="s">No swales yet. Add one from Design and it will follow the contour.</p>';
  const len=k=>by(k).reduce((s,i)=>s+plen(i.pts)/FT,0),ar=k=>by(k).reduce((s,i)=>s+area(i.pts)*10.764,0),tr=I.filter(i=>T[i.k].tree),orch=by('orchard').reduce((s,i)=>s+rowsIn(i.pts,i.sp*FT).length,0);
- const bA=S.boundary.length>2?area(S.boundary)/4046.86:0;const exn=by('exb').filter(i=>S.boundary.length<3||inside(cen(i.pts),S.boundary)).length;const rows=[['Existing buildings',nf(exn)],['Land inside boundary',bA?bA<1?`${nf(bA*43560)} sq ft (${nf(bA,2)} ac)`:nf(bA,2)+' acres':'Not set'],['Trees and shrubs',nf(tr.length+orch)],['Swales',nf(len('swale'))+' ft'],['Fence',nf(len('fence'))+' ft'],['Paths and drives',nf(len('path'))+' ft'],['Garden and beds',nf(ar('garden')+by('bed').reduce((s,i)=>s+i.w*i.d,0))+' sq ft'],['Food forest and orchard',nf(ar('forest')+ar('orchard'))+' sq ft'],['Pasture',nf(ar('pasture')/43560,2)+' acres'],['Paving',nf(ar('patio'))+' sq ft'],['Hedge',nf(len('hedge'))+' ft'],['Rain storage',nf(tg)+' gal'],['Rain gardens hold',nf(by('raing').reduce((s,i)=>s+rgGal(i),0))+' gal'],['Ponds, about',nf(by('pond').reduce((s,i)=>s+pondGal(i),0))+' gal']];
+ const bA=S.boundary.length>2?area(S.boundary)/4046.86:0;const exn=by('exb').filter(i=>S.boundary.length<3||inside(cen(i.pts),S.boundary)).length;const rows=[['Existing buildings',nf(exn)],['Land inside boundary',bA?bA<1?`${nf(bA*43560)} sq ft (${nf(bA,2)} ac)`:nf(bA,2)+' acres':'Not set'],['Trees and plants',nf(tr.length+orch+I.filter(i=>T[i.k].mixed).reduce((s,i)=>s+Object.values(patGeo(i).cnt).reduce((a,b)=>a+b,0),0))],['Swales',nf(len('swale'))+' ft'],['Fence',nf(len('fence'))+' ft'],['Paths and drives',nf(len('path'))+' ft'],['Garden and beds',nf(ar('garden')+by('bed').reduce((s,i)=>s+i.w*i.d,0)+[...by('keyhole'),...by('mandala')].reduce((s,i)=>s+patGeo(i).sq,0))+' sq ft'],['Food forest and orchard',nf(ar('forest')+ar('orchard')+[...by('spiral'),...by('lanes')].reduce((s,i)=>s+patGeo(i).sq,0))+' sq ft'],['Pasture',nf(ar('pasture')/43560,2)+' acres'],['Paving',nf(ar('patio'))+' sq ft'],['Hedge',nf(len('hedge'))+' ft'],['Rain storage',nf(tg)+' gal'],['Rain gardens hold',nf(by('raing').reduce((s,i)=>s+rgGal(i),0))+' gal'],['Ponds, about',nf(by('pond').reduce((s,i)=>s+pondGal(i),0))+' gal']];
  $('tot').innerHTML=rows.filter(r=>!/^0( |$)/.test(r[1])).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
  for(const i of sw){const s=i.pts.reduce((a,p)=>a+slopeAt(...p),0)/i.pts.length;if(s>.15)chk.push(`${esc(i._n)} is on a ${nf(s*100)}% slope. Swales above about 15% can fail. Look at terraces or planted contour rows.`)}
  for(const i of I.filter(i=>/coop|goat|compost/.test(i.k)))for(const p of by('pond')){const d=toPoly(i.p,p.pts,true)/FT;if(d<100)chk.push(`${esc(i.name||T[i.k].n)} is ${nf(d)} ft from the pond. Aim for 100 ft or more so manure doesn't reach the water. Local rules vary.`)}
@@ -369,15 +503,81 @@ function stats(){const I=S.items,by=k=>I.filter(i=>i.k==k),roofs=I.filter(rains)
  for(const i of I.filter(i=>/^(coop|hive|goat|compost)$/.test(i.k))){const d=edge(i);if(d<10&&inside(i.p,S.boundary))chk.push(`${nm(i)}: about ${nf(d)} ft from the lot line. Many towns want 10 ft or more, so check your code.`);if(i.k=='compost')continue;const o=B_.filter(b=>b.k=='exb'&&b!==HI&&(!lot||!inside(cen(b.pts),S.boundary))).map(b=>gapTo(i,b)).sort((a,b)=>a-b)[0];if(o<50)chk.push(`${nm(i)}: about ${nf(o)} ft from a neighbor's building. Towns that allow ${i.k=='hive'?'bees':'animals'} often set 25 to 50 ft.`)}
  for(const i of I.filter(i=>/^(swale|raing|pond)$/.test(i.k)))if(B_.some(b=>b.k!='coop'&&b.k!='green'&&gapTo(i,b)<10))chk.push(`${nm(i)}: within 10 ft of a building. Keep water that soaks in at least 10 ft from foundations.`);
  for(const i of tr){const b=B_.find(b=>(b===HI||b.k=='exb')&&toPoly(i.p,footprint(b),true)<i.w*FT*.35);if(b)chk.push(`${nm(i)}: will grow into a building. It spreads to ${nf(i.w)} ft.`);else if(lot&&inside(i.p,S.boundary)&&i.w>=14&&toPoly(i.p,lot)<i.w*FT*.35)chk.push(`${nm(i)}: will hang well over the lot line at full size.`)}
- if(sunF)for(const i of I.filter(i=>/^(garden|bed|green)$/.test(i.k))){const h=sunOn(i);if(h<6&&day>90&&day<260)i._s=h}{const lowS=I.filter(i=>i._s!=null);if(lowS.length)chk.push(`${lowS.length==1?nm(lowS[0])+' gets':lowS.length+' growing beds get'} under 6 hours of sun on ${sunDay()} (as low as ${nf(Math.min(...lowS.map(i=>i._s)),1)}). Use shadier spots for greens and herbs, and give fruiting crops the sun.`);I.forEach(i=>delete i._s)}
- if(I.some(i=>/^(swale|raing|pond|pipe|fence|dwarf|apple|pear|peach|hedge)$/.test(i.k)))chk.push('Call 811 a few days before digging. Marking buried utility lines is free.');
- let close=0;for(let a=0;a<tr.length;a++)for(let b=a+1;b<tr.length;b++)if(dist(tr[a].p,tr[b].p)<(tr[a].w+tr[b].w)/2*FT*.7)close++;if(close)chk.push(`${close} ${close>1?'pairs':'pair'} of trees will crowd each other at full size.`);
+ if(sunF)for(const i of I.filter(i=>/^(garden|bed|green|keyhole|mandala)$/.test(i.k))){const h=sunOn(i);if(h<6&&day>90&&day<260)i._s=h}{const lowS=I.filter(i=>i._s!=null);if(lowS.length)chk.push(`${lowS.length==1?nm(lowS[0])+' gets':lowS.length+' growing beds get'} under 6 hours of sun on ${sunDay()} (as low as ${nf(Math.min(...lowS.map(i=>i._s)),1)}). Use shadier spots for greens and herbs, and give fruiting crops the sun.`);I.forEach(i=>delete i._s)}
+ if(I.some(i=>/^(swale|raing|pond|pipe|fence|dwarf|apple|pear|peach|hedge|spiral|lanes|mandala)$/.test(i.k)))chk.push('Call 811 a few days before digging. Marking buried utility lines is free.');
+ for(const i of I.filter(i=>T[i.k].pat)){const sl=slopeAt(...i.p),b=B_.find(b=>gapTo(i,b)<=0);if(b)chk.push(`${nm(i)}: overlaps a building.`);if(i.k!='lanes'&&sl>.1)chk.push(`${nm(i)} is on a ${nf(sl*100)}% slope. Level the beds or build small terraces so water doesn't run down the paths.`);if(i.k=='lanes'&&sl>.05){const g=grad(...i.p),a=(i.r||0)*Math.PI/180,off=Math.abs(Math.cos(a)*g[0]+Math.sin(a)*g[1])/Math.hypot(...g);if(off>.42)chk.push(`${nm(i)}: rows run up and down a ${nf(sl*100)}% slope, which can wash soil away. Use "Rows on contour".`)}if(T[i.k].mixed&&B_.some(b=>b.k=='exb'&&gapTo(i,b)<8&&gapTo(i,b)>0))chk.push(`${nm(i)}: within 8 ft of a building. Its trees will reach the wall.`)}
+ let close=0;for(let a=0;a<tr.length;a++)for(let b=a+1;b<tr.length;b++)if(tr[a].w>=4&&tr[b].w>=4&&dist(tr[a].p,tr[b].p)<(tr[a].w+tr[b].w)/2*FT*.7)close++;if(close)chk.push(`${close} ${close>1?'pairs':'pair'} of trees will crowd each other at full size.`);
  for(const i of store_)if(roofs.length&&!roofs.some(r=>r.pts?toPoly(i.p,r.pts,true)<40*FT:dist(r.p,i.p)<(Math.hypot(r.w,r.d)/2+40)*FT))chk.push('A rain tank is more than about 40 ft from any roof that feeds it.');
- if(S.boundary.length>2){const o=I.filter(i=>!(i.p?[i.p]:i.pts).every(p=>toPoly(p,S.boundary,true)<1)&&!/^(path|exb|patio)$/.test(i.k));if(o.length)chk.push(`Outside the boundary: ${esc([...new Set(o.map(i=>i.name||T[i.k].n))].join(', '))}.`)}
+ if(S.boundary.length>2){const o=I.filter(i=>!(T[i.k].pat?footprint(i):i.p?[i.p]:i.pts).every(p=>toPoly(p,S.boundary,true)<1)&&!/^(path|exb|patio)$/.test(i.k));if(o.length)chk.push(`Outside the boundary: ${esc([...new Set(o.map(i=>i.name||T[i.k].n))].join(', '))}.`)}
+ {const c={};for(const i of tr)c[i.k]=(c[i.k]||0)+1;for(const i of I)if(T[i.k].mixed)for(const[k,n]of Object.entries(patGeo(i).cnt))c[k]=(c[k]||0)+n;const veg=[...new Set(I.flatMap(i=>i.crops||[]))].map(k=>CROPS.find(c=>c.k==k)).filter(Boolean);$('pl').innerHTML=Object.entries(c).sort((a,b)=>T[a[0]].n.localeCompare(T[b[0]].n)).map(([k,n])=>`<dt>${T[k].n}${T[k].pl?`<br><small><i>${T[k].pl.la}</i></small>`:''}</dt><dd>${n}</dd>`).join('')+veg.map(c=>`<dt>${c.n}<br><small>${when(c)||'Hard to grow here'}</small></dt><dd></dd>`).join('')||'<dt>No plants yet.</dt><dd></dd>';
+  const bad=Object.keys(c).filter(k=>T[k].pl&&fit(T[k].pl).s==2),low=sunF&&day>90&&day<260?[...new Set(tr.filter(i=>T[i.k].pl&&sunOn(i)<T[i.k].pl.sun-1).map(i=>T[i.k].n))]:[];if(bad.length)chk.push(`Not suited to this climate: ${bad.map(k=>T[k].n).join('; ')}.`);if(low.length)chk.push(`Too shady on ${sunDay()} for: ${low.join('; ')}. Move them or pick something that takes shade.`)}
  I.forEach(i=>delete i._n);$('chk').innerHTML=chk.length?chk.map(c=>`<li>${c}</li>`).join(''):'<li>Nothing stands out.</li>'}
 
+
+/* ---------- Permaculture patterns: beds are strips that follow the ground ---------- */
+const LY=q=>q.k=='straw'||q.kd=='H'?'low':q.kd=='B'?'shrub':q.kd=='V'?'':'tree',LYN={tree:'Trees',shrub:'Shrubs',low:'Ground layer'};
+const mixOK=q=>LY(q)&&q.w<=(small()?20:45);
+function defMix(){const o=[],lim=small()?16:28,first=['comf','straw','chive','oreg','lgrass','rosem','bbalm','mint'];for(const l of['tree','shrub','low']){const seen=new Set(),L=PLANTS.filter(q=>LY(q)==l&&q.kd!='S'&&q.w<=lim&&!fit(q).s&&!(l=='shrub'&&q.nat=='W'));if(l=='tree'&&small())L.sort((a,b)=>a.w-b.w);if(l=='low')L.sort((a,b)=>(first.indexOf(a.k)+1||99)-(first.indexOf(b.k)+1||99));for(const q of L){const n=q.n.split(',')[0];if(seen.has(n)||seen.size>2)continue;seen.add(n);o.push(q.k)}}return o}
+let patC=new Map();
+/* Everything about a pattern in site coordinates: bed strips, floor, plants, bed area and plant counts. */
+function patGeo(it){const key=JSON.stringify([it.k,it.p,it.w,it.d,it.r,it.bw,it.pw,it.sp,it.n_,it.mix,it.id]),c=patC.get(it.id);if(c&&c.key==key)return c;
+ const a0=(it.r||0)*Math.PI/180,ca=Math.cos(a0),sa=Math.sin(a0),W=(x,z)=>[it.p[0]+(x*ca-z*sa)*FT,it.p[1]+(x*sa+z*ca)*FT],R=it.w/2,o={key,strips:[],floor:null,veg:[],trees:[],shrubs:[],low:[],cnt:{},sq:0,len:0,rows:0};
+ const strip=(A,B,round)=>{o.strips.push({A:A.map(p=>W(...p)),B:B.map(p=>W(...p)),round});o.sq+=area([...A,...[...B].reverse()])};
+ const horseshoe=(x,z,r,dir)=>{const ri=Math.max(Math.min(1,r*.3),r-3.5),nw=Math.min(.9,ri*.9),go=Math.asin(nw/r),gi=Math.asin(nw/ri),A=[],B=[],n=30,P=(q,a)=>[x+Math.sin(dir+a)*q,z+Math.cos(dir+a)*q];for(let i=0;i<=n;i++){const t=i/n;A.push(P(ri,gi+(2*Math.PI-2*gi)*t));B.push(P(r,go+(2*Math.PI-2*go)*t))}strip(A,B);for(let q=ri+.6;q<r-.3;q+=1.2){const m=Math.max(4,Math.round(2*Math.PI*q/1.3)),g=Math.asin(Math.min(.95,(nw+.4)/q));for(let i=0;i<m;i++)o.veg.push(W(...P(q,g+(2*Math.PI-2*g)*(i+.5)/m)))}return ri};
+ const disc=(r,n=36)=>{const A=[],B=[];for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;A.push([0,0]);B.push([Math.sin(a)*r,Math.cos(a)*r])}return[A,B]};
+ if(it.k=='keyhole'){o.ri=horseshoe(0,0,R,0);o.reach=R-o.ri}
+ else if(it.k=='mandala'){const n=Math.max(3,Math.min(8,it.n_||6)),sn=Math.sin(Math.PI/n),rp=R*sn/(1+sn)*.97;for(let i=0;i<n;i++){const a=(i+.5)/n*2*Math.PI;horseshoe(Math.sin(a)*(R-rp),Math.cos(a)*(R-rp),rp,a+Math.PI)}const rc=R-2*rp-2.2;if(rc>.8){strip(...disc(rc),1);for(let q=.6;q<rc;q+=1.1)for(let i=0,m=Math.round(5*q)+1;i<m;i++)o.veg.push(W(Math.sin(i/m*6.283)*q,Math.cos(i/m*6.283)*q))}o.floor=disc(R).map(L=>L.map(p=>W(...p)));o.reach=Math.min(3.5,rp)}
+ else{const mix=(it.mix||[]).map(k=>T[k].pl),by=l=>mix.filter(q=>LY(q)==l),TR=by('tree'),SH=by('shrub'),LO=by('low'),bw=Math.max(1.5,it.bw||4),syn=it.k=='lanes',lines=[];
+  if(!syn){const pt=bw+Math.max(1.5,it.pw||3),cl=[],r1=R-bw/2;for(let a=0,q=r1;q>bw*.45&&cl.length<4000;){cl.push([Math.sin(a)*q,Math.cos(a)*q]);const da=Math.min(.35,1.6/q);a+=da;q-=pt*da/(2*Math.PI)}lines.push(cl);o.floor=disc(R).map(L=>L.map(p=>W(...p)))}
+  else{const sp=Math.max(bw+2,it.sp||10),n=Math.max(1,Math.min(60,Math.floor((it.d-bw)/sp+1e-6)+1)),m=Math.max(2,Math.ceil(it.w/4));for(let i=0;i<n;i++){const z=(i-(n-1)/2)*sp,cl=[];for(let j=0;j<=m;j++)cl.push([(j/m-.5)*it.w,z]);lines.push(cl)}o.rows=n;o.alley=sp-bw}
+  o.len=lines.reduce((s,l)=>s+plen(l),0);const big=TR.reduce((m,q)=>Math.max(m,q.w),0),ts=Math.max(6,big*(syn?.6:.85)),k=Math.max(1,o.len/900),sc=syn?.75:1,T0=[];let ti=0,si=0,li=0;const put=(L,q,x,z,n=1)=>{const w=W(x,z);L.push([w[0],w[1],q.k,L==o.low?1:sc]);o.cnt[q.k]=(o.cnt[q.k]||0)+n};
+  lines.forEach((cl,ln)=>{const A=[],B=[],nrm=cl.map((p,i)=>{const a=cl[Math.max(0,i-1)],b=cl[Math.min(cl.length-1,i+1)],l=dist(a,b)||1;return[-(b[1]-a[1])/l,(b[0]-a[0])/l]});cl.forEach((p,i)=>{const e=bw/2;A.push([p[0]-nrm[i][0]*e,p[1]-nrm[i][1]*e]);B.push([p[0]+nrm[i][0]*e,p[1]+nrm[i][1]*e])});strip(A,B);
+   const L=plen(cl);let i=1,acc=0;const at=s=>{while(i<cl.length-1&&acc+dist(cl[i-1],cl[i])<s){acc+=dist(cl[i-1],cl[i]);i++}const t=(s-acc)/(dist(cl[i-1],cl[i])||1),a=cl[i-1],b=cl[i];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,nrm[i]]};
+   const run=f=>{i=1;acc=0;f()};
+   if(TR.length)run(()=>{for(let s=ts*(ln%2?.9:.4);s<L-1;){const p=at(s);if(T0.every(q=>dist(p,q)>ts*.8)){T0.push(p);put(o.trees,TR[ti++%TR.length],p[0],p[1]);s+=ts}else s+=1.5}});
+   if(SH.length)run(()=>{const g=Math.max(4,...SH.map(q=>q.w*.9))*k;for(let s=2;s<L-1;s+=g/4){const p=at(s);if(T0.every(q=>dist(p,q)>Math.min(ts*.42,5))&&o.shrubs.every(q=>dist(q.l,p)>g*.95)){put(o.shrubs,SH[si++%SH.length],p[0],p[1],k);o.shrubs[o.shrubs.length-1].l=p}}});
+   if(LO.length)run(()=>{for(let s=1,j=0;s<L-.5;s+=1.8*k,j++){const p=at(s),e=(j%2?1:-1)*bw*.34;put(o.low,LO[li++%LO.length],p[0]+p[2][0]*e,p[1]+p[2][1]*e,k)}})});
+  for(const q in o.cnt)o.cnt[q]=Math.round(o.cnt[q])}
+ if(patC.size>200)patC.clear();patC.set(it.id,o);return o}
+function ribbon(g,A,B,prof,m){const v=[],ix=[],n=prof.length;A.forEach((a,i)=>{const b=B[i];for(const[f,h]of prof){const x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;v.push(x,Y(x,z)+h,z)}if(i)for(let k=0;k<n-1;k++){const q=(i-1)*n+k;ix.push(q,q+1,q+n,q+1,q+n+1,q+n)}});const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(v,3));e.setIndex(ix);e.computeVertexNormals();const o=new THREE.Mesh(e,m);o.castShadow=o.receiveShadow=true;g.add(o)}
+function buildPat(g,it){const q=patGeo(it),h=Math.min(4,it.h||.7)*FT,m=mat(T[it.k].col,{side:2});if(q.floor)ribbon(g,...q.floor,[0,.15,.3,.45,.6,.75,.9,1].map(f=>[f,.07]),mat('#cbb48a',{side:2}));
+ for(const s of q.strips){ribbon(g,s.A,s.B,s.round?[[0,h],[.3,h],[.6,h],[.9,h*.9],[1,-.1]]:[[0,-.1],[.07,h*.9],[.35,h],[.65,h],[.93,h*.9],[1,-.1]],m);if(!s.round)for(const i of[0,s.A.length-1])ribbon(g,[0,.07,.35,.65,.93,1].map(f=>[s.A[i][0]+(s.B[i][0]-s.A[i][0])*f,s.A[i][1]+(s.B[i][1]-s.A[i][1])*f]),[0,.07,.35,.65,.93,1].map(f=>[s.A[i][0]+(s.B[i][0]-s.A[i][0])*f+.001,s.A[i][1]+(s.B[i][1]-s.A[i][1])*f]),[[0,-.1],[1,h*.9]],m)}
+ if(it.k=='keyhole'&&q.ri<=1.3){const r=q.ri*.85*FT*2;add(g,G.cyl,mat('#a5835c'),it.p[0],Y(...it.p)+(h+.45)/2,it.p[1],r,h+.45,r);add(g,G.ball,mat('#4a3324'),it.p[0],Y(...it.p)+h+.42,it.p[1],r*.9,.2,r*.9)}
+ const C=[[],[],[]];q.veg.forEach((p,i)=>C[(i*7+(i/5|0))%3].push([p[0],Y(...p)+h+.1,p[1],.32,.36+(i%4)*.05,.32]));['#5f9a40','#7fae4a','#4a8050'].forEach((c,i)=>inst(g,G.ball,mat(c),C[i]));
+ const by={},K=[];for(const p of[...q.trees,...q.shrubs,...q.low]){const t=T[p[2]],f=grow(t.y)*p[3],w=t.w*FT*f,hh=t.h*FT*f,y=Y(p[0],p[1])+h*.8,L=by[t.col]=by[t.col]||[];if(LY(t.pl)=='tree'){K.push([p[0],y+hh*.2,p[1],w*.09,hh*.45,w*.09]);L.push([p[0],y+hh*.64,p[1],w*.86,hh*.66,w*.86],[p[0]+w*.2,y+hh*.52,p[1]+w*.12,w*.58,hh*.42,w*.58])}else{const lw=LY(t.pl)=='low'?Math.min(w,.75):w;L.push([p[0],y+hh*.4,p[1],lw,Math.min(hh,LY(t.pl)=='low'?1:9),lw])}}
+ inst(g,G.trunk,mat('#7a5a3c'),K);for(const c in by)inst(g,G.ball,mat(c),by[c])}
+function patInfo(it){const q=patGeo(it),n=L=>L.length;if(it.k=='keyhole')return`${nf(q.sq)} sq ft of bed. ${q.ri<=1.3?'The basket in the middle takes kitchen scraps and water and feeds the bed.':'You stand in the middle and reach the whole bed.'} Beds are never deeper than about ${nf(q.reach,1)} ft, so you don't step on the soil. Face the opening toward the kitchen path.`;
+ if(it.k=='mandala')return`${nf(q.sq)} sq ft of bed in a ${nf(it.w)} ft circle. Each keyhole opens to the middle, so you can reach everything without stepping on the soil.`;
+ const c=l=>Object.entries(q.cnt).filter(([k])=>LY(T[k].pl)==l).reduce((s,e)=>s+e[1],0),pl=`About ${nf(c('tree'))} trees, ${nf(c('shrub'))} shrubs and ${nf(c('low'))} ground plants.`;
+ return it.k=='spiral'?`One bed ${nf(q.len)} ft long (${nf(q.sq)} sq ft) with a path beside it to the center. ${pl}`:`${q.rows} ${q.rows>1?'rows':'row'}, ${nf(q.len)} ft of bed, with ${nf(q.alley,1)} ft alleys. ${pl} Planted close on purpose: prune often and drop the cuttings as mulch.`}
+const mixBox=it=>{const M=new Set(it.mix||[]);return`<h3>Plants in this pattern</h3><div class="crops">${['tree','shrub','low'].map(l=>`<h3>${LYN[l]}</h3>`+PLANTS.filter(q=>LY(q)==l&&(M.has(q.k)||(mixOK(q)&&!fit(q).s))).map(q=>`<label class="ck"><input type="checkbox" id="m_${q.k}" data-m="${q.k}" ${M.has(q.k)?'checked':''}>${q.n}<small>${q.w} ft wide</small></label>`).join('')).join('')}</div><p class="s">Plants that suit this climate. Ticked ones repeat along the bed.</p>`};
+
+/* ---------- Resize handles: page elements over the map, big enough for fingers ---------- */
+let HL=[],hd=null,hold=false;const selIt=()=>S.items.find(i=>i.id==sel),snapFt=v=>v<4?Math.max(.5,Math.round(v*10)/10):Math.round(v*2)/2;
+/* Each handle: kind, index, ground point and the outward direction that keeps it clear of the item. */
+function hSpots(it){const t=T[it.k],o=[];if(it.k=='exb')return o;if(it.k=='swale'){const n=it.pts.length;return n>1?[['e',0,it.pts[0],[0,0]],['e',1,it.pts[n-1],[0,0]]]:o}
+ if(it.pts){const n=it.pts.length,cl=t.g=='area';if(n<=40)it.pts.forEach((p,i)=>o.push(['v',i,p,[0,0]]));if(n<=14)for(let i=0;i<n-(cl?0:1);i++){const a=it.pts[i],b=it.pts[(i+1)%n];o.push(['m',i,[(a[0]+b[0])/2,(a[1]+b[1])/2],[0,0]])}return o}
+ const a=(it.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),f=t.tree?grow(t.y):1,w=it.w*FT*f/2,d=(it.d||it.w)*FT*f/2;o.push(['w',0,[it.p[0]+c*w,it.p[1]+s*w],[c,s]]);if(t.d)o.push(['d',0,[it.p[0]-s*d,it.p[1]+c*d],[-s,c]]);if(t.d||t.pat)o.push(['r',0,[it.p[0]+s*d,it.p[1]-c*d],[s,-c]]);return o}
+function handles(){if(hold)return;const it=!tool&&!mv&&selIt(),L=it?hSpots(it):[],box=$('hs');if(HL.length!=L.length||HL.some((h,i)=>h.k!=L[i][0])){box.textContent='';HL=L.map(l=>{const e=document.createElement('div');e.className='hd '+l[0];if(l[0]=='r')e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M17 2v5h-5" fill="none" stroke="#1b211f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';box.append(e);const h={e,k:l[0]};e.onpointerdown=x=>grab(x,h);e.onpointermove=dragH;e.onpointerup=dropH;e.onpointercancel=()=>{if(hd){const o=JSON.parse(hd.s);S.items=o.i;hd=null;refresh()}};return h})}
+ L.forEach((l,i)=>Object.assign(HL[i],{i:l[1],p:l[2],o:l[3]}))}
+const hv=new THREE.Vector3(),scr=(a,b)=>{const q=[a,b].map(p=>{hv.set(p[0],Y(...p),p[1]).project(cam);return[hv.x*R.domElement.clientWidth/2,hv.y*R.domElement.clientHeight/2]});return dist(...q)};
+function placeH(w,h){const it=HL.length&&selIt();for(const q of HL){if(q.k=='m'&&!hd&&it&&scr(it.pts[q.i],it.pts[(q.i+1)%it.pts.length])<84){q.e.style.display='none';continue}hv.set(q.p[0],Y(...q.p)+.2,q.p[1]);const gap=q.o[0]||q.o[1]?hv.distanceTo(cam.position)*Math.tan(cam.fov*Math.PI/360)*2/h*24:0;hv.x+=q.o[0]*gap;hv.z+=q.o[1]*gap;hv.project(cam);q.e.style.display=hv.z>1?'none':'';q.e.style.transform=`translate(${(hv.x+1)/2*w}px,${(1-hv.y)/2*h}px)`}}
+function grab(e,h){if(e.button)return;e.preventDefault();e.stopPropagation();const it=selIt();if(!it)return;try{h.e.setPointerCapture(e.pointerId)}catch(x){}aim(e);hd={h,it,k:h.k,i:h.i,id:e.pointerId,g:hit()||h.p,o:JSON.parse(JSON.stringify(it)),s:snap(),m:0,x:e.clientX,y:e.clientY};h.e.classList.add('on')}
+function dragH(e){if(!hd||e.pointerId!=hd.id)return;if(!hd.m&&Math.hypot(e.clientX-hd.x,e.clientY-hd.y)<4)return;aim(e);const g=hit();if(!g)return;const{it,o,k}=hd,t=T[it.k];if(k=='m'&&!hd.m){it.pts=[...o.pts.slice(0,hd.i+1),[...hd.h.p],...o.pts.slice(hd.i+1)];o.pts=it.pts.map(p=>[...p]);hd.i++}hd.m=1;const dx=g[0]-hd.g[0],dz=g[1]-hd.g[1];let tip='';
+ if(k=='v'||k=='m'){it.pts=o.pts.map((p,i)=>i==hd.i?[p[0]+dx,p[1]+dz]:p);tip=t.g=='area'?nf(area(it.pts)*10.764)+' sq ft':nf(plen(it.pts)/FT)+' ft'}
+ else if(k=='e'){const v=Math.max(4,Math.min(3000,Math.round(2*dist(g,it.at)/FT)));it.len=v;it.pts=trace(it.at,v);if(it.pts.length<2)it.pts=o.pts;tip=nf(plen(it.pts)/FT)+' ft'}
+ else if(k=='r'){const a=Math.atan2(g[0]-it.p[0],-(g[1]-it.p[1]))*180/Math.PI;it.r=(Math.round(a/5)*5+360)%360;tip=it.r+'°'}
+ else{const a=(it.r||0)*Math.PI/180,q=k=='w'?dx*Math.cos(a)+dz*Math.sin(a):-dx*Math.sin(a)+dz*Math.cos(a),f=t.tree?grow(t.y):1;it[k]=Math.min(300,snapFt(Math.max(.5,(o[k]||o.w)+2*q/FT/f)));tip=nf(it[k],1)+' ft'}
+ hd.h.e.dataset.t=tip;for(const q of['w','d','r','len'])if($('f_'+q)&&it[q]!=null)$('f_'+q).value=it[q];if(it.p)redo1(it);overlayDrag()}
+/* While dragging, keep the same handle elements alive so the finger never loses its grip. */
+function overlayDrag(){const L=hSpots(hd.it);if(L.length==HL.length&&hd.k!='m')overlay();else{const v=L.filter(l=>l[0]=='v')[hd.i];if(v)hd.h.p=v[2];hold=true;overlay();hold=false}}
+function dropH(e){if(!hd||e.pointerId!=hd.id)return;const{it,s,m,k,i}=hd;hd.h.e.classList.remove('on');delete hd.h.e.dataset.t;hd=null;if(!m)return;const cl=T[it.k].g=='area';if((k=='v'||k=='m')&&it.pts.length>(cl?3:2)){const n=it.pts.length,near=[i-1,i+1].map(j=>cl?(j+n)%n:j).filter(j=>j>=0&&j<n);if(near.some(j=>scr(it.pts[j],it.pts[i])<18))it.pts=it.pts.filter((_,j)=>j!=i)}undo.push(s);redo=[];refresh()}
+function redo1(it){const i=S.items.indexOf(it),old=IG.children[i];if(!old)return;drop(old);IG.remove(old);const n=build(it);IG.children.splice(i,0,n);n.parent=IG}
+function zoomTo(it){const P=it.p?footprint(it):it.pts,c=it.p||cen(it.pts),e=Math.max(3,...P.map(p=>dist(p,c)))*(cam.aspect<1?1/cam.aspect:1)*3.4,v=cam.position.clone().sub(ctl.target).normalize(),y=Y(...c);if(!topV&&v.y<.6){v.y=.75;v.normalize()}ctl.target.set(c[0],y,c[1]);cam.position.copy(ctl.target).addScaledVector(v,e);ctl.update();dirty=true}
+function scaleIt(it,f){mark();const t=T[it.k],z=k=>{if(it[k])it[k]=Math.min(300,Math.max(.5,snapFt(it[k]*f)==it[k]?it[k]+(f>1?.5:-.5):snapFt(it[k]*f)))};if(it.k=='swale'){it.len=Math.min(3000,Math.max(4,Math.round(it.len*f)));it.pts=trace(it.at,it.len)}else if(it.pts){const c=cen(it.pts);it.pts=it.pts.map(p=>[c[0]+(p[0]-c[0])*f,c[1]+(p[1]-c[1])*f])}else{z('w');if(t.d)z('d');if(t.tree)z('h')}refresh()}
+
 /* ---------- Tools and pointer ---------- */
-function setTool(k){tool=k;draft=[];hover=null;if(k)sel=null;for(const b of $('palette').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.k==k);$('measure').setAttribute('aria-pressed',k=='measure');hint();overlay();panel();$('c').style.cursor=k?'crosshair':''}
+function setTool(k){tool=k;draft=[];hover=null;if(k)sel=null;for(const b of document.querySelectorAll('#palette button,#plist button'))b.setAttribute('aria-pressed',b.dataset.k==k);$('measure').setAttribute('aria-pressed',k=='measure');hint();overlay();panel();$('c').style.cursor=k?'crosshair':''}
 function hint(){const h=$('hint'),t=T[tool];h.textContent='';if(!tool)return;const p=document.createElement('div');let btn=[];
  if(tool=='swale')p.textContent='Tap where the swale should run. It follows the contour through that point.';else if(tool=='cut')p.textContent='Tap existing trees to remove them.';else if(tool=='parcel')p.textContent='Tap inside your property to fetch its boundary.';
  else if(t?.g=='pt')p.textContent=`Tap to place: ${t.n}. Drag to look around.`;
@@ -392,10 +592,10 @@ const aim=e=>{const b=$('c').getBoundingClientRect();ray.setFromCamera({x:(e.cli
 function hit(){const o=ray.ray.origin,d=ray.ray.direction,st=S.size/500;let q=null;for(let t=0;t<S.size*5;t+=st){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(!on_([x,z])){q=null;continue}if(y<=Y(x,z)){if(q===null)return[x,z];let a=q,b=t;for(let i=0;i<12;i++){const m=(a+b)/2;if(o.y+d.y*m<=Y(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}return[o.x+d.x*b,o.z+d.z*b]}q=t}return null}
 function itemAt(g){const h=ray.intersectObjects(IG.children,true)[0];if(h){let o=h.object;while(o&&!o.userData.id)o=o.parent;if(o)return o.userData.id}if(!g)return null;let best=null,bd=1e9;for(const i of S.items){const t=T[i.k],d=i.p?dist(i.p,g)-1.5:t.g=='area'?(inside(g,i.pts)?.5:9):toPoly(g,i.pts)-i.w*FT;if(d<=.5&&d<bd){bd=d;best=i.id}}return best}
 let pd=null;
-function down_(e){if(!H)return;pd=[e.clientX,e.clientY,e.pointerId];if(!tool&&sel&&e.button==0){aim(e);const g=hit();if(g&&itemAt(g)==sel&&S.items.find(i=>i.id==sel).k!='exb'){const it=S.items.find(i=>i.id==sel);mv={it,g,s:snap(),o:JSON.parse(JSON.stringify(it)),m:0};ctl.enabled=false;$('c').setPointerCapture(e.pointerId)}}}
+function down_(e){if(!H)return;if(pd&&e.pointerId!=pd[2]&&e.pointerType=='touch'){if(mv){const m=mv;mv=null;if(m.m){S.items=JSON.parse(m.s).i;refresh()}else overlay()}pd=null;ctl.enabled=true;return}pd=[e.clientX,e.clientY,e.pointerId];if(!tool&&sel&&e.button==0){aim(e);const g=hit();if(g&&itemAt(g)==sel&&S.items.find(i=>i.id==sel).k!='exb'){const it=S.items.find(i=>i.id==sel);mv={it,g,s:snap(),o:JSON.parse(JSON.stringify(it)),m:0};ctl.enabled=false;$('c').setPointerCapture(e.pointerId)}}}
 let hq=null;addEventListener('pointermove',e=>{if(!H||(e.target!=$('c')&&!mv))return;hq=e;dirty=true});
 function onMove(e){aim(e);const g=hit();if(g)$('read').textContent=`${nf(hAt(...g)/FT)} ft elevation, ${nf(slopeAt(...g)*100)}% slope${layer=='sun'&&sunF?`, ${nf(sunAt(...g),1)} h of sun on ${sunDay()}`:''}`;else $('read').textContent='';
- if(mv&&g){const dx=g[0]-mv.g[0],dz=g[1]-mv.g[1];if(!mv.m&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<5)return;mv.m=1;const s=p=>[p[0]+dx,p[1]+dz];if(mv.o.p)mv.it.p=s(mv.o.p);else if(mv.o.at){mv.it.at=s(mv.o.at);mv.it.pts=trace(mv.it.at,mv.it.len)}else mv.it.pts=mv.o.pts.map(s);const i=S.items.indexOf(mv.it),old=IG.children[i];if(mv.it.p){drop(old);IG.remove(old);const n=build(mv.it);IG.children.splice(i,0,n);n.parent=IG}overlay()}
+ if(mv&&g){const dx=g[0]-mv.g[0],dz=g[1]-mv.g[1];if(!mv.m&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<5)return;mv.m=1;const s=p=>[p[0]+dx,p[1]+dz];if(mv.o.p)mv.it.p=s(mv.o.p);else if(mv.o.at){mv.it.at=s(mv.o.at);mv.it.pts=trace(mv.it.at,mv.it.len)}else mv.it.pts=mv.o.pts.map(s);if(mv.it.p)redo1(mv.it);overlay()}
  else if(tool&&e.pointerType!='touch'){hover=g;overlay()}}
 addEventListener('pointerup',e=>{if(!pd||e.pointerId!=pd[2])return;const still=Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<6;pd=null;ctl.enabled=true;if(mv){const m=mv;mv=null;if(m.m){undo.push(m.s);redo=[];refresh();return}}if(!still||e.target!=$('c')||e.button)return;aim(e);const g=hit();tap(g)});
 addEventListener('pointercancel',()=>{pd=null;ctl.enabled=true;if(mv){const o=JSON.parse(mv.s);S.items=o.i;mv=null;refresh()}});
@@ -410,7 +610,7 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 let tt;function say(m,ms=7000){$('toast').textContent=m;clearTimeout(tt);if(ms)tt=setTimeout(()=>$('toast').textContent='',ms)}
 
 $('undo').onclick=()=>back(undo,redo);$('redo').onclick=()=>back(redo,undo);$('measure').onclick=()=>setTool(tool=='measure'?null:'measure');
-$('view').onclick=()=>{if(topV)return fit();topV=true;exTrees();$('view').textContent='3D view';const m=Y(0,0),ext=S.boundary.length>2?Math.max(...S.boundary.flat().map(Math.abs))*2:S.size,h=Math.min(S.size,ext*1.25)*(cam.aspect<1?.7/cam.aspect:.72)*1.9;cam.position.set(0,m+h*.78,.01);ctl.target.set(0,m,0);ctl.enableRotate=false;ctl.mouseButtons.LEFT=THREE.MOUSE.PAN;ctl.touches.ONE=THREE.TOUCH.PAN;ctl.update()};
+$('view').onclick=()=>{if(topV)return frame();topV=true;exTrees();$('view').textContent='3D view';const m=Y(0,0),ext=S.boundary.length>2?Math.max(...S.boundary.flat().map(Math.abs))*2:S.size,h=Math.min(S.size,ext*1.25)*(cam.aspect<1?.7/cam.aspect:.72)*1.9;cam.position.set(0,m+h*.78,.01);ctl.target.set(0,m,0);ctl.enableRotate=false;ctl.mouseButtons.LEFT=THREE.MOUSE.PAN;ctl.touches.ONE=THREE.TOUCH.PAN;ctl.update()};
 $('north').onclick=()=>{const t=ctl.target,d=Math.hypot(cam.position.x-t.x,cam.position.z-t.z);cam.position.x=t.x;cam.position.z=t.z+d;ctl.update()};
 $('layer').onchange=e=>{layer=e.target.value;if(layer=='sun'&&!sunF)runSun();if(layer=='photo'&&!photo){loadPhoto(true)}drawBase();paint()};
 for(const k of['C','F','Z','L','S','E'])$('t'+k).onclick=e=>{on[k]=!on[k];e.currentTarget.setAttribute('aria-pressed',!!on[k]);if((k=='Z'||k=='S')&&on[k]&&!home())say('Mark the house first: tap an existing building and tick "This is the house", or place one from Design.');legend();if(k=='E')objects();if(k=='Z')exTrees();if(k=='S')skyArcs();labels();if(k!='L')paint();dirty=true};
@@ -431,7 +631,7 @@ let loading=0;
 async function loadLand(lat,lon,size,place,keepLL){if(!(lat>18&&lat<72&&lon<-65&&lon>-180)){say('That point is outside the United States, where USGS data ends.');return false}
  const my=++loading;say('Loading elevation from USGS…',0);const n=257;let z,src;try{z=await dem3dep(lat,lon,size,n);if(!okDem(z))throw Error('gaps');src='USGS 3DEP, best available'}catch(e1){try{z=await demS3(lat,lon,size,n);if(!okDem(z))throw Error('No elevation data at that point');src='USGS 10 m grid'}catch(e2){say('Could not reach the USGS elevation service. The preview inside Claude blocks outside data, so open the downloaded app file to load your own land. Otherwise check your connection and try again.',14000);return false}}
  if(my!=loading)return false;
- const old=keepLL||{items:[],b:[]};S={...S,lat,lon,size,N:n,src,place,sample:false,boundary:[],items:[],ex:null,wind:null};H=z;photo=null;undo=[];redo=[];sel=null;S.boundary=old.b.map(toXZ);S.items=old.items.map(i=>{const o={...i};for(const k of['p','at'])if(o[k])o[k]=toXZ(o[k]);if(o.pts)o.pts=o.pts.map(toXZ);return o});setTool(null);setSite();say(keepLL?'Terrain loaded.':'Terrain loaded. Now set your boundary. The aerial photo follows within about a minute.');loadPhoto();scan();return true}
+ const old=keepLL||{items:[],b:[]};S={...S,lat,lon,size,N:n,src,place,sample:false,boundary:[],items:[],ex:null,wind:null,cli:null};H=z;photo=null;undo=[];redo=[];sel=null;S.boundary=old.b.map(toXZ);S.items=old.items.map(i=>{const o={...i};for(const k of['p','at'])if(o[k])o[k]=toXZ(o[k]);if(o.pts)o.pts=o.pts.map(toXZ);return o});setTool(null);setSite();say(keepLL?'Terrain loaded.':'Terrain loaded. Now set your boundary. The aerial photo follows within about a minute.');loadPhoto();scan();return true}
 const itemsLL=()=>S.items.map(i=>{const o={...i};for(const k of['p','at'])if(o[k])o[k]=toLL(o[k]);if(o.pts)o.pts=o.pts.map(toLL);return o});
 function loadPhoto(ask){const b=box(S.lat,S.lon,S.size),k=S.lat+','+S.lon+','+S.size,same=()=>k==S.lat+','+S.lon+','+S.size,go=(px,first,n=0)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(!same())return;photo=im;if(first){layer='photo';$('layer').value='photo';if(ask)say('Photo loaded.')}if(layer=='photo')paint();if(first)go(2048)};im.onerror=()=>{if(!same())return;if(n<3&&!S.sample){setTimeout(()=>same()&&go(px,first,n+1),2500*(n+1));return}if(!first)return;if(layer=='photo'){layer='land';$('layer').value='land';drawBase();paint()}if(ask)say('The aerial photo is not available here. The preview inside Claude cannot load it; the downloaded app can.')};im.src=`https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?f=image&bbox=${b}&bboxSR=4326&imageSR=4326&size=${px},${px}&format=jpg&bandIds=0,1,2&adjustAspectRatio=false`};if(ask)say('Fetching the aerial photo. USGS can take up to a minute.',60000);go(768,true)}
 const sure={};function twice(k,m,f){if(!S.sample&&S.items.some(i=>i.k!='exb')&&!(Date.now()-sure[k]<8000)){sure[k]=Date.now();say(m+' Press again to go ahead.',8000);return}sure[k]=0;f()}
@@ -457,11 +657,11 @@ $('layers').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;$('purl').v
 
 /* ---------- Hours of direct sun, with shade from land, buildings and trees ---------- */
 let sunF=null,sunT,sunD=0;const SN=129,sunAt=(x,z)=>{const f=v=>Math.max(0,Math.min(SN-1.001,(v/S.size+.5)*(SN-1))),u=f(x),v=f(z),i=u|0,j=v|0,a=u-i,b=v-j,k=j*SN+i;return(sunF[k]*(1-a)+sunF[k+1]*a)*(1-b)+(sunF[k+SN]*(1-a)+sunF[k+SN+1]*a)*b},sunDay=()=>new Date(2025,0,sunD).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-const sunOn=i=>{if(i.p)return sunAt(...i.p);let s=0,c=0;cellsIn(i.pts,SN,k=>{s+=sunF[k];c++});return c?s/c:sunAt(...cen(i.pts))},grows=i=>T[i.k].tree||/^(garden|bed|green|forest|orchard|raing|meadow|pot|trellis)$/.test(i.k),sunLine=i=>sunF&&grows(i)?`About ${nf(sunOn(i),1)} hours of direct sun on ${sunDay()}`:'';
+const sunOn=i=>{if(T[i.k].pat)i={k:i.k,pts:footprint(i)};if(i.p)return sunAt(...i.p);let s=0,c=0;cellsIn(i.pts,SN,k=>{s+=sunF[k];c++});return c?s/c:sunAt(...cen(i.pts))},grows=i=>T[i.k].tree||/^(garden|bed|green|forest|orchard|raing|meadow|pot|trellis|keyhole|mandala|spiral|lanes)$/.test(i.k),sunLine=i=>sunF&&grows(i)?`About ${nf(sunOn(i),1)} hours of direct sun on ${sunDay()}`:'';
 function runSun(){const n=SN,M=n*n,c=S.size/(n-1),g=new Float32Array(M),hard=new Float32Array(M),leaf=new Float32Array(M),xz=k=>[(k%n/(n-1)-.5)*S.size,((k/n|0)/(n-1)-.5)*S.size];for(let k=0;k<M;k++)hard[k]=leaf[k]=g[k]=hAt(...xz(k));
  for(const b of bldgs()){if(T[b.k].glass)continue;const P=footprint(b),top=Math.max(...P.map(p=>hAt(...p)))+b.h*FT*(b.k=='exb'?1:.85);cellsIn(P,n,k=>hard[k]=Math.max(hard[k],top))}
  const crown=(A,x,z,r,h)=>{const y=hAt(x,z)+h,q=v=>(v/S.size+.5)*(n-1);r=Math.max(r,c*.6);for(let j=Math.max(0,Math.ceil(q(z-r)));j<=Math.min(n-1,q(z+r));j++)for(let i=Math.max(0,Math.ceil(q(x-r)));i<=Math.min(n-1,q(x+r));i++){const k=j*n+i,p=xz(k),d=Math.hypot(p[0]-x,p[1]-z)/r;if(d<=1)A[k]=Math.max(A[k],y-h*.35*d*d)}};
- if(S.ex)S.ex.t.forEach((t,i)=>crown(leaf,t[0],t[1],t[2]/2,S.exh*FT*(.8+i*37%41/100)));for(const i of S.items){const t=T[i.k];if(t.tree){const f=grow(t.y);crown(t.cone?hard:leaf,i.p[0],i.p[1],i.w*FT*f/2,i.h*FT*f)}else if(i.k=='forest'||i.k=='orchard'){const h=(i.k=='forest'?5:i.sp*FT)*grow(12)*.8;cellsIn(i.pts,n,k=>leaf[k]=Math.max(leaf[k],g[k]+h))}else if(i.k=='hedge')for(let a=1;a<i.pts.length;a++){const p=i.pts[a-1],q=i.pts[a],m=Math.ceil(dist(p,q)/c);for(let e=0;e<=m;e++)crown(hard,p[0]+(q[0]-p[0])*e/m,p[1]+(q[1]-p[1])*e/m,i.w*FT/2,i.h*FT)}}
+ if(S.ex)S.ex.t.forEach((t,i)=>crown(leaf,t[0],t[1],t[2]/2,S.exh*FT*(.8+i*37%41/100)));for(const i of S.items){const t=T[i.k];if(t.tree){const f=grow(t.y);crown(t.cone?hard:leaf,i.p[0],i.p[1],i.w*FT*f/2,i.h*FT*f)}else if(t.mixed){for(const q of patGeo(i).trees){const u=T[q[2]],f=grow(u.y);crown(leaf,q[0],q[1],u.w*FT*f*q[3]/2,u.h*FT*f*q[3])}}else if(i.k=='forest'||i.k=='orchard'){const h=(i.k=='forest'?5:i.sp*FT)*grow(12)*.8;cellsIn(i.pts,n,k=>leaf[k]=Math.max(leaf[k],g[k]+h))}else if(i.k=='hedge')for(let a=1;a<i.pts.length;a++){const p=i.pts[a-1],q=i.pts[a],m=Math.ceil(dist(p,q)/c);for(let e=0;e<=m;e++)crown(hard,p[0]+(q[0]-p[0])*e/m,p[1]+(q[1]-p[1])*e/m,i.w*FT/2,i.h*FT)}}
  /* Bare branches let about half the light through from mid November to the end of March. */
  const bare=day<90||day>319?.5:0,out=new Float32Array(M),mx=hard.reduce((a,v,k)=>Math.max(a,v,leaf[k]),-1e9),dt=.5;for(let t=4.25;t<20;t+=dt){const s=sunPos(day,t);if(s[1]<.03)continue;const hy=Math.hypot(s[0],s[2])||1e-6,dx=s[0]/hy,dz=s[2]/hy,up=s[1]/hy*c;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i;let y=Math.max(g[k],hard[k])+.4,x=i,z=j,w=1;for(;;){x+=dx;z+=dz;y+=up;if(y>mx)break;const X=Math.round(x),Z=Math.round(z);if(X<0||Z<0||X>=n||Z>=n)break;const q=Z*n+X;if(hard[q]>y){w=0;break}if(leaf[q]>y){w=bare;if(!w)break}}out[k]+=w*dt}}sunF=out;sunD=day}
 function sunSoon(){clearTimeout(sunT);sunT=setTimeout(()=>{if(!H||mv)return;runSun();if(layer=='sun'){drawBase();paint()}stats();const i=S.items.find(i=>i.id==sel);if(i&&$('suninfo'))$('suninfo').textContent=sunLine(i)},350)}
@@ -518,7 +718,7 @@ async function findTrees(b,size,blds){const res=size<=700?.5:Math.max(1,size/200
  const xz=i=>[(i%n/n-.5)*size,((i/n|0)/n-.5)*size];let L=[],cover=0;const st=Math.max(1,Math.round(1.5/res));for(let y=0;y<n;y+=st)for(let x=0;x<n;x+=st){const i=y*n+x;if(m[i]>.5){cover++;L.push(i)}}const gap=Math.max(5.5,Math.sqrt(cover*(st*res)**2/2600)),cells=new Map(),T2=[];L.sort((p,r)=>m[r]-m[p]);
  for(const i of L){const p=xz(i),X=Math.floor(p[0]/gap),Z=Math.floor(p[1]/gap);let ok=true;for(let v=-1;v<2&&ok;v++)for(let w=-1;w<2&&ok;w++)for(const o of cells.get((X+w)+','+(Z+v))||[])if(dist(o,p)<gap)ok=false;if(!ok||blds.some(P=>near(P,p,2)&&toPoly(p,P.pts,true)<2))continue;const k=X+','+Z,t=[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10,Math.round(gap*13)/10];cells.has(k)?cells.get(k).push(t):cells.set(k,[t]);T2.push(t)}return T2}
 function guessHome(){if(S.boundary.length>2)for(const i of S.items)if(i.main&&i.auto&&!inside(cen(i.pts),S.boundary)){delete i.main;delete i.auto}if(S.items.some(i=>i.main||i.k=='house'))return;let c=S.items.filter(i=>i.k=='exb'&&(S.boundary.length<3||inside(cen(i.pts),S.boundary)));if(!c.length)return;const res=c.filter(i=>i.res);if(res.length)c=res;const pick=S.boundary.length>2?c.sort((a,b)=>area(b.pts)-area(a.pts))[0]:c.sort((a,b)=>Math.hypot(...cen(a.pts))-Math.hypot(...cen(b.pts)))[0];if(S.boundary.length<3&&Math.hypot(...cen(pick.pts))>80)return;pick.main=pick.auto=true}
-async function scan(){if(S.sample)return say('Load a property first.');const my=loading,b=box(S.lat,S.lon,S.size),size=S.size,x={t:[],w:[],p:[],r:[],bad:[]},live=()=>my==loading,lines=(j,f)=>(j.features||[]).flatMap(o=>[...(o.geometry?.paths||[]).flatMap(P=>clipLine(rnd(P),size*.6)),...(o.geometry?.rings||[]).map(P=>clipPoly(rnd(P),size*.55)).filter(P=>P.length>2&&area(P)>15)].map(P=>({pts:P,...f(low(o.attributes))}))).filter(o=>o.pts.length>1);
+async function scan(){if(S.sample)return say('Load a property first.');if(!S.cli)climate();const my=loading,b=box(S.lat,S.lon,S.size),size=S.size,x={t:[],w:[],p:[],r:[],bad:[]},live=()=>my==loading,lines=(j,f)=>(j.features||[]).flatMap(o=>[...(o.geometry?.paths||[]).flatMap(P=>clipLine(rnd(P),size*.6)),...(o.geometry?.rings||[]).map(P=>clipPoly(rnd(P),size*.55)).filter(P=>P.length>2&&area(P)>15)].map(P=>({pts:P,...f(low(o.attributes))}))).filter(o=>o.pts.length>1);
  const old=S.ex;scanning='Looking up buildings, water, roads and wind…';sitePanel();const NH='https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/',TG='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/';let nb=[];
  const job=(k,f)=>f().catch(()=>{if(!x.bad.includes(k))x.bad.push(k)});
  await Promise.all([
@@ -526,7 +726,7 @@ async function scan(){if(S.sample)return say('Load a property first.');const my=
   job('w',async()=>{const j=await again(()=>arc(NH+6,b,'*'));x.w=lines(j,a=>({n:a.gnis_name||'',d:a.fcode==46003||a.fcode==46007,f:a.ftype})).filter(o=>[460,336,334].includes(o.f)).map(({f,...o})=>o)}),
   ...[9,12].map(l=>job('w',async()=>{x.p.push(...lines(await again(()=>arc(NH+l,b,'*')),a=>({n:a.gnis_name||'',f:a.ftype})).filter(o=>[390,436,460,336].includes(o.f)).map(({f,...o})=>o))})),
   ...[2,6,8].map(l=>job('r',async()=>{x.r.push(...lines(await again(()=>arc(TG+l,b,'NAME')),a=>({n:a.name||''})))})),
-  (async()=>{const j=await again(()=>get(`https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=WD10M,WS10M,PRECTOTCORR&community=AG&longitude=${S.lon.toFixed(2)}&latitude=${S.lat.toFixed(2)}&format=JSON`)),q=j.properties.parameter,av=ms=>{let u=0,v=0;for(const m of ms){const a=q.WD10M[m]*Math.PI/180;u+=Math.sin(a)*q.WS10M[m];v+=Math.cos(a)*q.WS10M[m]}return Math.round(((Math.atan2(u,v)*180/Math.PI+360)%360)/22.5)%16*22.5};if(!live())return;if(!S.wind||S.wind.src=='nasa')S.wind={w:av(['DEC','JAN','FEB']),s:av(['JUN','JUL','AUG']),src:'nasa'};const r=q.PRECTOTCORR.ANN*365.25/25.4;if(r>0&&!old){S.rain=Math.round(r);$('rain').value=S.rain}})().catch(()=>{})]);
+  (async()=>{const j=await again(()=>get(`https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=WD10M,WS10M,PRECTOTCORR&community=AG&longitude=${S.lon.toFixed(2)}&latitude=${S.lat.toFixed(2)}&format=JSON`)),q=j.properties.parameter,av=ms=>{let u=0,v=0;for(const m of ms){const a=q.WD10M[m]*Math.PI/180;u+=Math.sin(a)*q.WS10M[m];v+=Math.cos(a)*q.WS10M[m]}return Math.round(((Math.atan2(u,v)*180/Math.PI+360)%360)/22.5)%16*22.5};if(!live())return;if(!S.wind||S.wind.src=='nasa')S.wind={w:av(['DEC','JAN','FEB']),s:av(['JUN','JUL','AUG']),src:'nasa'};const r=q.PRECTOTCORR.ANN*365.25/25.4;if(r>0&&!old){S.rain=Math.round(r);$('rain').value=S.rain;plantUI()}})().catch(()=>{})]);
  if(!live())return;const had=S.items.filter(i=>i.k=='exb').map(i=>cen(i.pts));for(const o of nb)if(!had.some(c=>dist(c,cen(o.pts))<4))S.items.push({id:nid++,...o});if(x.bad.length&&old)for(const k of['w','p','r'])if(!x[k].length)x[k]=old[k];x.t=old?.t||[];S.ex=x;guessHome();undo=[];redo=[];scanning='Buildings, water and roads are in. Finding trees in the infrared photo, which can take a minute…';refresh();setSun();
  try{const t=await findTrees(b,size,S.items.filter(i=>i.k=='exb'));if(!live())return;S.ex.t=t;const fx=u=>{const o=JSON.parse(u);o.t=t;return JSON.stringify(o)};undo=undo.map(fx);redo=redo.map(fx)}catch(e){if(!live())return;x.bad.push('t')}
  scanning='';refresh();if(!tool)say(`Existing features loaded: ${S.items.filter(i=>i.k=='exb').length} buildings and about ${nf(S.ex.t.length)} trees in view.`+(home()?' The house is my best guess. To change it, tap the right building and tick "This is the house".':' Tap your house and tick "This is the house" to see sectors and zones.'),14000)}
@@ -535,23 +735,63 @@ $('exh').onchange=e=>{const v=parseFloat(e.target.value);if(v>=5&&v<=200){S.exh=
 $('zf').oninput=e=>{S.zf=+e.target.value;$('zfl').textContent=`Zone reach: ${S.zf}%`};$('zf').onchange=()=>{computeZones();if(!on.Z)$('tZ').click();legend();paint();labels();sitePanel();store()};
 for(const[i,k]of[['wW','w'],['wS','s']])$(i).onchange=e=>{S.wind={w:null,s:null,...S.wind,src:'hand'};S.wind[k]=e.target.value===''?null:+e.target.value;paint();labels();sitePanel();store()};
 
+
+/* ---------- Climate and plant matching ---------- */
+const ZNAMES=[];for(let i=1;i<14;i++)ZNAMES.push(i+'a',i+'b');
+const dstr=d=>new Date(2025,0,(Math.round(d)+729)%365+1).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function cleanCli(c){if(!c||typeof c!='object')return null;const o={z:ZNAMES.includes(c.z)?c.z:null,src:String(c.src||'').slice(0,10)};for(const k of['lf','ff','ch','hot','on','off','wm'])o[k]=fin(c[k])?c[k]:null;return o}
+/* 30 years of daily lows and highs give frost dates, chill hours and heat. NASA cells are about 50 km wide, so shift for the site's elevation. */
+async function nasaDaily(lat,lon,elev){const j=await again(()=>get(`https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MIN,T2M_MAX&community=AG&longitude=${lon.toFixed(2)}&latitude=${lat.toFixed(2)}&start=19950101&end=20241231&format=JSON`)),q=j.properties.parameter,sh=Math.max(-6,Math.min(6,(j.geometry.coordinates[2]-elev)*.0065)),W={},L={},Fr={},C={},mx=new Float64Array(367),mc=new Float64Array(367);let hot=0;
+ for(const k in q.T2M_MIN){let a=q.T2M_MIN[k],b=q.T2M_MAX[k];if(a<-900||b<-900)continue;a+=sh;b+=sh;const y=+k.slice(0,4),m=+k.slice(4,6),d=Math.round((Date.UTC(y,m-1,+k.slice(6))-Date.UTC(y,0,0))/864e5),w=y+(m>6);if(b>30)hot++;mx[d]+=b;mc[d]++;(W[w]=W[w]||[0,99])[0]++;W[w][1]=Math.min(W[w][1],a);L[y]=L[y]||0;Fr[y]=Fr[y]||366;if(a<=0){if(d<200)L[y]=Math.max(L[y],d);else Fr[y]=Math.min(Fr[y],d)}if(m>10||m<3){const u=(a+b)/2,v=(b-a)/2;let h=0;for(let t=0;t<24;t+=2){const T_=u+v*Math.cos((t-15)*Math.PI/12);if(T_>0&&T_<=7.2)h+=2}C[w]=(C[w]||0)+h}}
+ const med=o=>{const a=Object.values(o).sort((x,y)=>x-y);return a[a.length>>1]},ex=Object.values(W).filter(v=>v[0]>300).map(v=>v[1]*1.8+32),e=ex.reduce((x,y)=>x+y,0)/ex.length,av=d=>{let s=0;for(let i=-7;i<8;i++){const x=(d+i+364)%365+1;s+=mx[x]/mc[x]}return s/15};let on=0,off=0,wm=0;for(let d=1;d<366;d++){if(!wm&&av(d)>=18.5)wm=d;if(av(d)>27.5){if(!on)on=d;off=d}}
+ return{zn:ZNAMES[Math.max(0,Math.min(25,Math.floor((e+60)/5)))],lf:med(L),ff:med(Fr),ch:Math.round(med(C)/10)*10,hot:Math.round(hot/30),on:on||null,off:off||null,wm:wm||null}}
+let cliBusy=false;
+async function climate(){if(S.sample)return;const my=loading,at=[S.lat,S.lon],el=H.reduce((a,b)=>a+b,0)/H.length;cliBusy=true;plantUI();
+ const[u,n]=await Promise.all([again(()=>get(`https://services1.arcgis.com/rKbpcgHXWYYaP4pQ/arcgis/rest/services/phzm_us_zones_shp_2023_view/FeatureServer/0/query?f=json&where=1%3D1&geometry=${at[1]},${at[0]}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&outFields=zone`)).then(j=>j.features?.[0]?.attributes?.zone).catch(()=>null),nasaDaily(...at,el).catch(()=>null)]);
+ if(at[0]!=S.lat||at[1]!=S.lon){if(my==loading||!S.cli)climate();return}cliBusy=false;const z=ZNAMES.includes(u)?u:n?.zn;if(z){const{zn,...o}=n||{lf:null,ff:null,ch:null,hot:null,on:null,off:null,wm:null};S.cli={z,src:ZNAMES.includes(u)?'usda':'nasa',...o};store()}plantUI();panel();stats()}
+/* 0 good, 1 borderline, 2 not suited; w says why. */
+function fit(q){const c=S.cli;if(!c?.z)return{s:0,w:[]};const z=parseInt(c.z),w=[];let s=0;const no=(v,t)=>{s=Math.max(s,v);w.push(t)};
+ if(z<q.z0)no(z==q.z0-1?1:2,z==q.z0-1?`Hardy to zone ${q.z0}, so it needs winter protection here.`:`Too cold here. Hardy only to zone ${q.z0}.`);const mild=c.hot!=null&&c.hot<=40&&c.ch>=q.ch?2:0;if(z>q.z1+mild)no(z==q.z1+1+mild?1:2,`Winters or summers are warmer than it likes (best to zone ${q.z1}).`);
+ if(c.ch!=null&&z>6&&c.ch<q.ch)no(c.ch<q.ch*.6?2:1,`Needs about ${nf(q.ch)} chill hours and gets about ${nf(c.ch)}.`);if(c.hot!=null&&c.hot>q.hot)no(c.hot>q.hot*1.6?2:1,'Summers here are hotter than it likes. Give afternoon shade.');if(c.lf!=null){const d=c.ff-c.lf;if(d<q.ff)no(d<q.ff-30?2:1,`Wants ${q.ff} frost-free days and gets about ${d}.`)}
+ if(c.hot!=null&&c.hot<(HEAT[q.k]||0))no(c.hot<HEAT[q.k]/2?2:1,'Summers here are cooler than it needs.');if(c.hot>15&&S.rain>42&&DRY.includes(q.k))no(1,'It prefers dry air, so humid summers bring disease and poor crops.');if(S.rain<20&&HUMID.includes(q.k))no(1,'The air here is drier than it likes.');if(S.rain<20&&ACID.includes(q.k))no(1,'Needs acid soil, and soils in dry areas are usually alkaline. Try it in a pot with acid mix.');
+ return{s,w}}
+const region=q=>q.nat=='E'?S.lon>-98:q.nat=='W'?S.lon<-117&&S.lat>34:q.nat=='SW'?S.lon<-97&&S.lat<37:false;
+/* Planting windows for vegetables, from frost dates and when the heat sets in. */
+function when(c){const k=S.cli;if(k?.lf==null)return'Dates need climate data';const free=k.lf<20,o=[],rg=(a,b)=>`${dstr(a)} to ${dstr(b)}`;
+ if(c.t=='w'){if(k.hot<(HOTV[c.k]||0))return'';const wa=Math.max(k.lf,(k.wm||0)-7)+c.a;if(free&&S.rain>42)return c.k=='okra'||c.k=='swpot'?rg(60,227):rg(227,411);if(!free&&k.ff-wa<c.d)return'';if(k.on&&k.hot>120){const a=Math.max(45,k.lf+c.a);o.push(rg(a,a+35));const f=Math.min(k.ff,350)-c.d-20;if(f>200)o.push(rg(f-21,f))}else if(free)o.push(rg(45,110),rg(225,265));else o.push(rg(wa,Math.max(wa+7,Math.min(wa-c.a+c.b,k.ff-c.d-7))))}
+ else{if(free||k.hot>120){if(!free)o.push(rg(Math.max(15,k.lf-40),k.lf-7));const a=k.off?Math.min(315,k.off-10):270;if(c.k!='potato'||free)o.push(rg(a,Math.min(365,a+60)))}else{const a=Math.max(45,k.lf+c.a),end=Math.max(a+21,k.on?Math.min(k.lf+c.b,k.on-c.d*.6):k.lf+c.b);o.push(rg(a,end));const f=k.ff-c.d;if(f>190&&c.k!='onion'&&c.k!='potato'&&c.k!='peas')o.push(rg(f-21,Math.min(f+7,k.ff-10)))}}
+ return o.join(', ')}
+const cropBox=it=>`<h3>Vegetables that suit this climate</h3><div class="crops">${CROPS.map(c=>[c,when(c)]).filter(a=>a[1]).map(([c,w])=>`<label class="ck"><input type="checkbox" id="c_${c.k}" data-c="${c.k}" ${it.crops?.includes(c.k)?'checked':''}>${c.n}<small>${w.replace(', ','<br>')}</small></label>`).join('')}</div><p class="s">Planting dates are averages. ${it.k=='green'?'A greenhouse lets you start about a month earlier.':'Start tomatoes, peppers and eggplant indoors 6 to 8 weeks earlier.'}</p>`;
+let pinit='';
+function plantUI(){const c=S.cli,key=S.lat+','+S.lon;if(pinit!=key){pinit=key;$('pf_small').checked=small();$('pf_nat').checked=$('pf_all').checked=false}
+ $('pz').innerHTML=`<option value="">${cliBusy?'Looking up…':'Choose a zone'}</option>`+ZNAMES.map(z=>`<option ${c?.z==z?'selected':''}>${z}</option>`).join('');
+ $('cl').innerHTML=c?.z?`<h2>Plants for zone ${c.z}</h2><p class="s">${c.lf==null?'':(c.lf<20?'Little or no frost most years':`Frost-free about ${dstr(c.lf)} to ${dstr(c.ff-1)}`)+`, about ${nf(c.ch)} chill hours, ${nf(c.hot)} days a year over 86°F. `}${nf(S.rain)} inches of rain a year. ${c.src=='usda'?'Zone from the 2023 USDA map.':c.src=='hand'?'Zone set by hand.':'Zone estimated from NASA temperatures.'}</p>`:`<h2>Plants</h2><p class="s">${cliBusy?'Checking the climate at this address…':'The climate could not be looked up, so every plant is shown. Choose a zone below to narrow the list.'}</p>`;plantList()}
+function plantList(){const kd=$('pk').value,q=$('pq').value.trim().toLowerCase(),all=$('pf_all').checked,L=PLANTS.map(p=>({p,f:fit(p),n:region(p)})).filter(o=>(q?(o.p.n+' '+o.p.la).toLowerCase().includes(q):(!kd||o.p.kd==kd)&&(!$('pf_small').checked||o.p.w<=18)&&(!$('pf_nat').checked||o.n))),show=L.filter(o=>q||o.f.s==0||(all&&o.f.s==1)).sort((a,b)=>a.f.s-b.f.s||'FBVHNS'.indexOf(a.p.kd)-'FBVHNS'.indexOf(b.p.kd)||a.p.n.localeCompare(b.p.n));
+ $('pn').textContent=`${show.length} ${show.length==1?'plant':'plants'} shown.${all||q?'':` ${L.filter(o=>o.f.s==1).length} more are borderline here.`}`;let last='';
+ $('plist').innerHTML=show.map(({p,f,n})=>{const h=p.kd!=last&&!q&&!f.s?`<h3>${KD[p.kd]}</h3>`:'';if(!f.s)last=p.kd;return h+`<button data-k="${p.k}" aria-pressed="${tool==p.k}">${icon(T[p.k])}<b>${p.n}</b><small>${f.s==2?'Not suited. ':f.s?'Borderline. ':''}${f.s?f.w.join(' '):`${p.sun}+ h sun, ${WA[p.wa]}, ${p.w} ft wide${p.br?`, harvest in ${p.br} yr`:''}${n?', '+{E:'eastern',W:'Pacific',SW:'southwestern'}[p.nat]+' native':''}${p.wa!='L'&&S.rain<20?', needs irrigation':''}`}</small></button>`}).join('')}
+$('pk').innerHTML='<option value="">All types</option>'+Object.entries(KD).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+for(const i of['pk','pf_small','pf_nat','pf_all'])$(i).onchange=plantList;$('pq').oninput=plantList;
+$('pz').onchange=e=>{const z=e.target.value||null;S.cli={lf:null,ff:null,ch:null,hot:null,on:null,off:null,wm:null,...S.cli,z,src:'hand'};plantUI();panel();stats();store()};
+$('plist').onclick=e=>{const b=e.target.closest('button');if(b)setTool(tool==b.dataset.k?null:b.dataset.k)};
+const seg=p=>{$('plants').hidden=!p;$('palette').hidden=p;$('segP').setAttribute('aria-pressed',p);$('segS').setAttribute('aria-pressed',!p)};$('segP').onclick=()=>seg(true);$('segS').onclick=()=>seg(false);
+
 /* ---------- Saving ---------- */
 const pack=z=>{const lo=z.reduce((a,b)=>Math.min(a,b),1e9),u=new Uint16Array(z.length);for(let i=0;i<z.length;i++)u[i]=Math.min(65535,Math.round((z[i]-lo)*50));const b=new Uint8Array(u.buffer);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return{lo,b:btoa(s)}};
 const unpack=o=>{const s=atob(o.b),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return Float32Array.from(new Uint16Array(b.buffer),v=>o.lo+v/50)};
 let pk,pkH;const dump=()=>{if(pkH!==H){pk=pack(H);pkH=H}return{app:'homestead-planner',v:1,...S,z:pk}};
 let st;function store(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem('homestead-plan',JSON.stringify(dump()))}catch(e){}},400)}
 function restore(o){const num=v=>typeof v=='number'&&isFinite(v),pt=p=>Array.isArray(p)&&p.length==2&&p.every(num);if(o?.app!='homestead-planner'||!num(o.lat)||!num(o.lon)||!(o.size>0)||!(o.N>10&&o.N<1025))throw Error('That is not a plan file from this app.');const z=unpack(o.z);if(z.length!=o.N**2)throw Error('That plan file is damaged.');
- const items=(o.items||[]).filter(i=>T[i.k]&&num(i.id)&&(i.p?pt(i.p):Array.isArray(i.pts)&&i.pts.length>1&&i.pts.every(pt))&&(i.k!='swale'||pt(i.at))&&['w','d','h','r','dp','len','sp'].every(k=>i[k]==null||num(i[k])));
- S={name:String(o.name||'My plan').slice(0,60),lat:o.lat,lon:o.lon,size:o.size,N:o.N,src:String(o.src||''),place:String(o.place||''),boundary:(o.boundary||[]).filter(pt),items,rain:+o.rain||40,storm:+o.storm||2,run:+o.run||30,sample:!!o.sample,ex:cleanEx(o.ex),wind:cleanWind(o.wind),zf:+o.zf||100,exh:+o.exh||40};H=z;photo=null;undo=[];redo=[];sel=null;layer='land';$('layer').value='land';setTool(null);setSite();if(!S.sample){loadPhoto();if(!S.ex)scan()}}
+ const items=(o.items||[]).map(i=>i.crops?{...i,crops:(Array.isArray(i.crops)?i.crops:[]).filter(k=>CROPS.some(c=>c.k===k))}:i).map(i=>T[i.k]?.pat?{...sizes(i.k),...i,mix:T[i.k].mixed?(Array.isArray(i.mix)?i.mix:[]).filter(k=>typeof k=='string'&&Object.hasOwn(T,k)&&T[k].pl):undefined}:i).filter(i=>T[i.k]&&num(i.id)&&(i.p?pt(i.p):Array.isArray(i.pts)&&i.pts.length>1&&i.pts.every(pt))&&(i.k!='swale'||pt(i.at))&&['w','d','h','r','dp','len','sp','bw','pw','n_'].every(k=>i[k]==null||num(i[k])));
+ S={name:String(o.name||'My plan').slice(0,60),lat:o.lat,lon:o.lon,size:o.size,N:o.N,src:String(o.src||''),place:String(o.place||''),boundary:(o.boundary||[]).filter(pt),items,rain:+o.rain||40,storm:+o.storm||2,run:+o.run||30,sample:!!o.sample,ex:cleanEx(o.ex),wind:cleanWind(o.wind),cli:cleanCli(o.cli),zf:+o.zf||100,exh:+o.exh||40};H=z;photo=null;undo=[];redo=[];sel=null;layer='land';$('layer').value='land';setTool(null);setSite();if(!S.sample){loadPhoto();if(!S.ex)scan();else if(!S.cli)climate()}}
 async function out(name,data,type){const f=(S.name||'plan').replace(/[^\w-]+/g,'-').slice(0,40)+name;if(window.claude?.use){const d=await window.claude.use('downloads');if(d){try{await d.save({filename:f,data:data instanceof Blob?data:new Blob([data],{type})})}catch(e){say('The file was not saved.')}return}}const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=f;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 $('save').onclick=()=>out('.json',JSON.stringify(dump()),'application/json');$('openb').onclick=()=>$('openf').click();$('openf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{restore(JSON.parse(await f.text()))}catch(x){say(x instanceof SyntaxError?'That is not a plan file from this app.':x.message)}};
 $('shot').onclick=()=>{R.render(scene,cam);$('c').toBlob(b=>out('.png',b,'image/png'))};
-$('csv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+@-]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};out('.csv',['Item,Label,Latitude,Longitude,Size'].concat(S.items.map(i=>{const t=T[i.k],l=toLL(pos(i));return[t.n,i.name,l[1].toFixed(6),l[0].toFixed(6),t.g=='area'?nf(area(i.pts)*10.764)+' sq ft':i.pts?nf(plen(i.pts)/FT)+' ft':`${i.w} x ${i.d||i.w} x ${i.h} ft`].map(q).join(',')})).join('\n'),'text/csv')};
+$('csv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+@-]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};out('.csv',['Item,Latin name,Label,Latitude,Longitude,Size'].concat(S.items.map(i=>{const t=T[i.k],l=toLL(pos(i));return[t.n,t.pl?.la,i.name,l[1].toFixed(6),l[0].toFixed(6),t.g=='area'?nf(area(i.pts)*10.764)+' sq ft':i.pts?nf(plen(i.pts)/FT)+' ft':`${i.w} x ${i.d||i.w} x ${i.h} ft`].map(q).join(',')})).join('\n'),'text/csv')};
 $('clear').onclick=()=>{if(!S.items.length)return;mark();S.items=S.items.filter(i=>i.k=='exb');sel=null;refresh();say('Your items are cleared and existing buildings kept. Undo brings them back.')};
 $('sample').onclick=()=>twice('s','This replaces the plan on screen.',sample);
 
 /* ---------- Sample farm: real USGS lidar, invented boundary and layout ---------- */
-function sample(){const o=window.SAMPLE;H=unpack(o.z);photo=null;undo=[];redo=[];sel=null;layer='land';$('layer').value='land';S={name:'Sample lot',lat:o.lat,lon:o.lon,size:o.size,N:o.N,src:'terrain from USGS lidar',place:'Sample suburban lot (made up)',boundary:[],items:[],rain:43,storm:2,run:30,sample:true,ex:null,wind:{w:270.0,s:270.0,src:'nasa'},zf:100,exh:30};nid=1;SM=blur(H,S.N,3);
+function sample(){const o=window.SAMPLE;H=unpack(o.z);photo=null;undo=[];redo=[];sel=null;layer='land';$('layer').value='land';S={name:'Sample lot',lat:o.lat,lon:o.lon,size:o.size,N:o.N,src:'terrain from USGS lidar',place:'Sample suburban lot (made up)',boundary:[],items:[],rain:43,storm:2,run:30,sample:true,cli:{z:'7a',src:'usda',lf:110,ff:297,ch:1050,hot:37,on:172,off:250,wm:113},ex:null,wind:{w:270.0,s:270.0,src:'nasa'},zf:100,exh:30};nid=1;SM=blur(H,S.N,3);
   S.boundary=[[-12,-27],[12,-27],[12,25],[-12,25]];
  const L=S.items,put=(k,x,z,o)=>L.push(mk(k,[x,z],o)),shape=(k,pts,o)=>L.push({id:nid++,k,...sizes(k),pts,...o}),blk=(x,z,w,d,h,o)=>shape('exb',[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]],{h,...o});
  blk(-2,-13,14,9,17,{main:true,rain:true});blk(-26,-13,13,10,22);blk(26,-12,12,10,16);blk(-24,38,14,9,17);blk(4,39,13,9,24);blk(30,37,12,9,16);blk(25,8,5,5,11);
@@ -565,9 +805,11 @@ function sample(){const o=window.SAMPLE;H=unpack(o.z);photo=null;undo=[];redo=[]
  for(let i=0;i<4;i++)put('bed',-7.6+(i%2)*4,i<2?-.2:2.4);
  put('green',-1,7.4,{r:90});
  L.push(mkSwale([1,11.5],50,{}));
- for(let i=0;i<4;i++)put('dwarf',-8+i*4,14.2);
- shape('forest',[[-10,17],[0,16.5],[2,23.5],[-10,23.5]],{name:'Fruit tree guild'});
- for(let i=0;i<6;i++)put('berry',10.6,4+i*1.6);
+ for(let i=0;i<4;i++)put(['dwarf','dwarf','peach','fig'][i],-8+i*4,14.2);
+ put('grape',4,-4.4);put('rosem',-6.5,-3.6);put('thyme',-5,-3.7);put('chive',-3.6,12.2);put('straw',-1,12);put('straw',-.4,12.3);
+ L.filter(i=>i.k=='bed').forEach((b,i)=>b.crops=[['tomato','basil'],['lettuce','carrot'],['pepper','beans'],['kale','beet']][i]);
+ put('spiral',-4.6,20,{w:26});put('keyhole',-.4,2,{w:7,crops:['tomato','kale']});
+ for(let i=0;i<6;i++)put(['nblue','nblue','nblue','rasp','rasp','rasp'][i],10.6,4+i*1.6);
  put('coop',7,17.6);shape('crun',[[4.6,19],[9,19],[9,22],[4.6,22]],{});
  put('compost',8.6,14.4,{r:90});
  shape('hedge',[[-11.3,-3],[-11.3,15]],{});
@@ -583,7 +825,7 @@ $('day').value=day;$('hr').value=hour;$('yr').value=year;srcs();show('design');
 const start=d=>{let o=d?.plan;try{o=o||JSON.parse(localStorage.getItem('homestead-plan'))}catch(e){}try{if(!o||o.sample&&!o.items?.length)throw 0;restore(o)}catch(e){sample()}};
 window.claude?.hot?.snapshot?.(()=>({plan:dump()}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 const v3=new THREE.Vector3();
-(function loop(){requestAnimationFrame(loop);if(hq){const e=hq;hq=null;onMove(e)}if(!dirty)return;dirty=false;R.render(scene,cam);const w=R.domElement.clientWidth,h=R.domElement.clientHeight,used=[];for(const[e,p]of lab.map(l=>[l[0],v3.copy(l[1]).project(cam).clone()]).sort((a,b)=>a[1].z-b[1].z)){const x=(p.x+1)/2*w,y=(1-p.y)/2*h,wd=e.offsetWidth||80,ok=p.z<1&&x>0&&x<w&&y>0&&y<h&&!used.some(u=>Math.abs(u[0]-x)<(u[2]+wd)/2+4&&Math.abs(u[1]-y)<22);e.style.visibility=ok?'':'hidden';if(ok){used.push([x,y,wd]);e.style.transform=`translate(${x-wd/2}px,${y-22}px)`}}
+(function loop(){requestAnimationFrame(loop);if(hq){const e=hq;hq=null;onMove(e)}if(!dirty)return;dirty=false;R.render(scene,cam);const w=R.domElement.clientWidth,h=R.domElement.clientHeight,used=[];placeH(w,h);for(const[e,p]of lab.map(l=>[l[0],v3.copy(l[1]).project(cam).clone()]).sort((a,b)=>a[1].z-b[1].z)){const x=(p.x+1)/2*w,y=(1-p.y)/2*h,wd=e.offsetWidth||80,ok=p.z<1&&x>0&&x<w&&y>0&&y<h&&!used.some(u=>Math.abs(u[0]-x)<(u[2]+wd)/2+4&&Math.abs(u[1]-y)<22);e.style.visibility=ok?'':'hidden';if(ok){used.push([x,y,wd]);e.style.transform=`translate(${x-wd/2}px,${y-22}px)`}}
 $('north').firstElementChild.style.transform=`rotate(${ctl.getAzimuthalAngle()}rad)`})();
 if(document.fonts)document.fonts.ready.then(()=>{dirty=true});
 }
